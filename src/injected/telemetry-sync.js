@@ -37,16 +37,22 @@ function findMatchingLength(entry, expectedLen) {
   );
 }
 
-function findReusablePrepared(sync, sessionId, expectedLen, nowMs) {
+function findReusablePrepared(sync, sessionId, expectedLen, nowMs, expectedIsFirst = null) {
+  const matches = (entry) =>
+    entry &&
+    nowMs - entry.ts <= RECORD_TTL_MS &&
+    findMatchingLength(entry, expectedLen) &&
+    (expectedIsFirst === null || entry.isFirst === expectedIsFirst);
+
   const direct = sync.preparedBySession.get(sessionId);
-  if (direct && nowMs - direct.ts <= RECORD_TTL_MS && findMatchingLength(direct, expectedLen)) {
+  if (matches(direct)) {
     return direct;
   }
 
   // `send_button_click` on a brand-new chat uses `""` before a session id is assigned.
   if (sessionId && sessionId !== "default") {
     const anon = sync.preparedBySession.get("");
-    if (anon && nowMs - anon.ts <= RECORD_TTL_MS && findMatchingLength(anon, expectedLen)) {
+    if (matches(anon)) {
       sync.preparedBySession.set(sessionId, anon);
       sync.preparedBySession.delete("");
       return anon;
@@ -54,6 +60,17 @@ function findReusablePrepared(sync, sessionId, expectedLen, nowMs) {
   }
 
   return null;
+}
+
+function isEditingFirstMessageInDom(doc) {
+  if (!doc || typeof doc.querySelector !== "function") return false;
+  const firstMsg = doc.querySelector(".ds-message");
+  if (!firstMsg || typeof firstMsg.contains !== "function") return false;
+  const active = doc.activeElement;
+  if (active && active.tagName === "TEXTAREA" && firstMsg.contains(active)) {
+    return true;
+  }
+  return Boolean(firstMsg.querySelector?.("textarea"));
 }
 
 export function recordComposerText(state, text, nowMs = Date.now()) {
@@ -136,7 +153,10 @@ export function installInputTracker(state, doc = typeof document !== "undefined"
 
 function resolveTelemetryTurnContext(spec, sessionId, state, doc) {
   if (spec.isEdit) {
-    const isFirst = String(spec.messageId || "") === "1";
+    const isFirst =
+      spec.messageId != null
+        ? String(spec.messageId) === "1"
+        : isEditingFirstMessageInDom(doc);
     return {
       isFirst,
       messageId: isFirst ? 1 : Number(spec.messageId) || 2,
@@ -219,7 +239,15 @@ export function computeMutatedPromptLengthForTelemetry(
   const expectedLen = spec.expectedLen;
   const sessionId = spec.sessionId || "";
   const sync = ensureSyncState(state);
-  const reusable = findReusablePrepared(sync, sessionId, expectedLen, now.getTime());
+  const expectedIsFirst =
+    spec.isEdit && spec.messageId != null ? String(spec.messageId) === "1" : null;
+  const reusable = findReusablePrepared(
+    sync,
+    sessionId,
+    expectedLen,
+    now.getTime(),
+    expectedIsFirst
+  );
   if (reusable) {
     return reusable.mutatedLength;
   }
@@ -246,6 +274,7 @@ export function computeMutatedPromptLengthForTelemetry(
     mutatedLength,
     now,
     ts: now.getTime(),
+    isFirst: turn.isFirst,
   });
   return mutatedLength;
 }

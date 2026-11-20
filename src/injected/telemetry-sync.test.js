@@ -409,4 +409,62 @@ describe("telemetry-sync", () => {
 
     restore();
   });
+
+  it("keeps send_button_click, chatCompletionApi, and XHR aligned when editing message 1", () => {
+    const firstMsg = document.createElement("div");
+    firstMsg.className = "ds-message";
+    const editTa = document.createElement("textarea");
+    editTa.value = "Edited first message";
+    firstMsg.appendChild(editTa);
+
+    const replyMsg = document.createElement("div");
+    replyMsg.className = "ds-message";
+    const md = document.createElement("div");
+    md.className = "ds-markdown";
+    md.textContent = "Previous reply";
+    replyMsg.appendChild(md);
+    document.body.append(firstMsg, replyMsg);
+
+    const state = makeState();
+    const restore = patchTelemetryStringify(state, JSON, document);
+    recordComposerText(state, editTa.value);
+
+    const sendClickParsed = JSON.parse(
+      JSON.stringify({
+        event_name: "send_button_click",
+        event_params: {
+          chat_session_id: "edit-sess-1",
+          model_type: "default",
+          is_edit_mode: 1,
+          prompt_length: editTa.value.length,
+        },
+      })
+    );
+    const completionParsed = JSON.parse(
+      JSON.stringify({
+        event_name: "chatCompletionApi",
+        event_params: {
+          scene: "editMessage",
+          chatSessionId: "edit-sess-1",
+          modelType: "default",
+          messageId: "1",
+          promptLength: editTa.value.length,
+        },
+      })
+    );
+
+    const realPayload = {
+      chat_session_id: "edit-sess-1",
+      message_id: 1,
+      prompt: editTa.value,
+    };
+    const now = consumePreparedTimestamp(realPayload, state);
+    mutatePayload(realPayload, state, { now });
+
+    expect(realPayload.prompt).toContain("SYSTEM_INSTRUCTIONS");
+    expect(sendClickParsed.event_params.prompt_length).toBe(realPayload.prompt.length);
+    expect(completionParsed.event_params.promptLength).toBe(realPayload.prompt.length);
+
+    restore();
+  });
 });
