@@ -58,6 +58,7 @@
     return fresh;
   }
 
+  let instructionFileStaged = $state(false);
   let isOpen = $state(false);
   let menuRef;
   let dropdownStyle = $state("");
@@ -760,6 +761,17 @@
     panelProjects = [...appState.projects];
     document.addEventListener("click", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+    const onInstructionFileStatus = (event) => {
+      try {
+        const status = JSON.parse(event.detail || "{}");
+        instructionFileStaged = Boolean(status.active);
+        if (status.message) appState.ui?.showToast(status.message);
+      } catch (error) {
+        console.warn("[BDS] Invalid instruction-file status:", error);
+      }
+    };
+    window.addEventListener("bds:instruction-file-status", onInstructionFileStatus);
+    window.dispatchEvent(new Event("bds:request-instruction-file-status"));
     appState.heroBarRef = { refresh: refreshProjectPanel };
 
     currentModelType = detectModelTypeWithPricing();
@@ -790,6 +802,7 @@
       destroyed = true;
       document.removeEventListener("click", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("bds:instruction-file-status", onInstructionFileStatus);
       window.removeEventListener(REMOTE_CONFIG_EVENT, onConfigOrStateUpdate);
       window.removeEventListener("bds:settingsChanged", onConfigOrStateUpdate);
       if (appState.heroBarRef?.refresh === refreshProjectPanel) {
@@ -863,6 +876,10 @@
 
   function handleInstructionFileExperiment() {
     closeMenu();
+    if (instructionFileStaged) {
+      window.dispatchEvent(new Event("bds:cancel-instruction-file"));
+      return;
+    }
     const target = resolveNativeInput();
     const editor = findChatEditor();
     const prompt = String(editor?.value ?? editor?.textContent ?? "").trim();
@@ -1365,7 +1382,31 @@
         {t('attachMenu.uploadFile')}
       </button>
       <button type="button" class="bds-attach-item" onclick={handleInstructionFileExperiment}>
-        Attach instructions (.txt) · Test
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="bds-item-icon"
+          aria-hidden="true"
+        >
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+          {#if instructionFileStaged}
+            <path d="m9 12 6 6m0-6-6 6" />
+          {:else}
+            <path d="M8 13h8M8 17h8" />
+          {/if}
+        </svg>
+        {instructionFileStaged ? "Cancel instruction attachment" : "Attach instructions (.txt)"}
+        {#if !instructionFileStaged}
+          <span class="bds-instruction-experimental">Beta</span>
+        {/if}
       </button>
       {/if}
       {#if shouldShowUploadFolder && supportsFolderUpload}
@@ -2120,6 +2161,16 @@
   .bds-item-icon {
     opacity: 0.8;
     flex-shrink: 0;
+  }
+
+  .bds-instruction-experimental {
+    margin-left: auto;
+    color: var(--bds-text-secondary);
+    border: 1px solid var(--bds-border);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 10px;
+    line-height: 1.2;
   }
 
   .bds-attach-item-label {

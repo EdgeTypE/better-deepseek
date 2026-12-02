@@ -1,7 +1,30 @@
 import { buildHiddenPrefix, stripInjectedBlocks } from "./payload-mutator.js";
-import { matchingInstructionStage } from "./instruction-file-stage.js";
+import {
+  matchingInstructionStage,
+  publishInstructionFileStatus,
+  cancelInstructionFileStage,
+} from "./instruction-file-stage.js";
 
 export function installInstructionFileExperiment(state, doc = document) {
+  window.addEventListener("bds:request-instruction-file-status", () => {
+    publishInstructionFileStatus(state);
+  });
+  window.addEventListener("bds:cancel-instruction-file", () => {
+    cancelInstructionFileStage(state, "Inline injection restored. Remove the TXT attachment if it is still present.");
+  });
+  window.addEventListener("popstate", () => {
+    if (state.instructionFileExperiment) cancelInstructionFileStage(state);
+  });
+
+  // A later user-driven picker selection invalidates this single-file test.
+  // Do not react to the synthetic change we dispatch to attach the TXT.
+  doc.addEventListener("change", (event) => {
+    if (state.instructionFileExperiment && event.isTrusted &&
+        event.target?.tagName === "INPUT" && event.target.type === "file") {
+      cancelInstructionFileStage(state, "Instruction attachment test cancelled. Inline injection restored.");
+    }
+  }, true);
+
   doc.addEventListener("bds:stage-instruction-file", (event) => {
     const input = event.target;
     try {
@@ -33,11 +56,17 @@ export function installInstructionFileExperiment(state, doc = document) {
       }));
       input.files = transfer.files;
       state.instructionFileExperiment = { prompt: draft, now };
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+      try {
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (error) {
+        cancelInstructionFileStage(state);
+        throw error;
+      }
+      publishInstructionFileStatus(state);
       console.info("[BDS] Instruction-file test staged. Wait for the visible upload to finish, then send the unchanged draft.");
     } catch (error) {
       console.warn("[BDS] Instruction-file staging failed:", error);
-      window.alert("Instruction-file test: " + error.message);
+      publishInstructionFileStatus(state, "Instruction attachment: " + error.message);
     }
   });
 }

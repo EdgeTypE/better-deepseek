@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { matchingInstructionStage, resolveInstructionFileDelivery } from "./instruction-file-stage.js";
+import { matchingInstructionStage, resolveInstructionFileDelivery, cancelInstructionFileStage } from "./instruction-file-stage.js";
 import { mutatePayload } from "./payload-mutator.js";
 
 function fixture() {
@@ -35,6 +35,15 @@ describe("instruction-file experiment", () => {
     expect(resolveInstructionFileDelivery(state, stage)).toBe(true);
     expect(state.instructionFileExperiment).toBeNull();
     expect(resolveInstructionFileDelivery(state, stage)).toBe(false);
+  });
+  it("restores normal injection after explicit cancellation", () => {
+    const { stage, state } = fixture();
+    cancelInstructionFileStage(state);
+    expect(matchingInstructionStage(state, "hello", true)).toBeNull();
+    expect(resolveInstructionFileDelivery(state, stage)).toBe(false);
+    const payload = { chat_session_id: "s1", parent_message_id: null, prompt: "hello" };
+    mutatePayload(payload, state);
+    expect(payload.prompt).toContain("CORE_SYS");
   });
   it("keeps the ordinary path on a nonmatching send", () => {
     const { state } = fixture();
