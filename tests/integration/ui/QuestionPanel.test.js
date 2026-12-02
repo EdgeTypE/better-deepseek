@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import QuestionPanel from "../../../src/content/ui/QuestionPanel.svelte";
+import { resetAutoActivityGate } from "../../../src/content/auto-activity-gate.js";
 import { parseBdsMessage } from "../../../src/content/parser/index.js";
 import appState from "../../../src/content/state.js";
 import { resetAppState } from "../../helpers/app-state.js";
@@ -9,6 +10,7 @@ import { renderSvelte, flushUi } from "../../helpers/svelte.js";
 
 describe("QuestionPanel integration", () => {
   beforeEach(() => {
+    resetAutoActivityGate();
     resetAppState({
       ui: { showToast: vi.fn() },
     });
@@ -116,7 +118,7 @@ describe("QuestionPanel integration", () => {
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(2000);
 
     expect(document.querySelector("#chat-input").value).toContain("Beta");
     expect(document.querySelector('button[title="Send message"]').click).toHaveBeenCalled();
@@ -145,7 +147,7 @@ describe("QuestionPanel integration", () => {
     await flushUi();
 
     document.querySelectorAll(".bds-option-item")[1].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(2000);
 
     expect(document.querySelector("#chat-input").value).toContain("Beta");
     expect(document.querySelector('button[title="Send message"]').click).toHaveBeenCalled();
@@ -185,7 +187,7 @@ describe("QuestionPanel integration", () => {
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(2000);
 
     expect(document.querySelector('[role="textbox"]').textContent).toContain("Beta");
     expect(document.querySelector('button[title="Send message"]').click).toHaveBeenCalled();
@@ -329,7 +331,7 @@ describe("QuestionPanel integration", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     await flushUi();
     document.querySelector(".bds-custom-confirm").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(2000);
 
     expect(document.querySelector("#chat-input").value).toContain("Gamma");
     expect(document.querySelector('button[title="Send message"]').click).toHaveBeenCalled();
