@@ -1,5 +1,32 @@
 export const VERSION_HISTORY = [
   {
+    version: "0.1.17",
+    date: "2026-12-02",
+    title: "Follow-up Questions & Future of Better DeepSeek",
+    features: [
+      {
+        type: "feature",
+        title: "Follow-up Questions",
+        description: "DeepSeek can now generate follow-up question suggestions after responses. Click any suggestion to quickly get a new answer."
+      },
+      {
+        type: "bugfix",
+        title: "Bot Detection Mitigations (Experimental)",
+        description: "Fixed several behaviors that could cause DeepSeek to flag accounts as bots. As a result, some extension features such as DeepResearch will noticeably run slower."
+      },
+      {
+        type: "bugfix",
+        title: "Bug Fixes & Reliability Improvements",
+        description: "Added announcement history panel, improved system prompt scheduling and request reliability, and fixed various UI/UX issues."
+      },
+      {
+        type: "interactive",
+        title: "The Future of Better DeepSeek",
+        description: "I'd like to talk with you about the future of Better DeepSeek. You can reach the <a href='https://github.com/EdgeTypE/better-deepseek/discussions/256' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>GitHub Discussion</a> here. I really need your thoughts and ideas."
+      }
+    ]
+  },
+  {
     version: "0.1.16",
     date: "2026-11-06",
     title: "Stability & Reliability Update",

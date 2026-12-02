@@ -187,6 +187,12 @@ For private repositories, add a classic GitHub personal access token with `repo`
 
 ## Changelog
 
+### v0.1.17 (2026-12-02)
+- **New Feature**: Follow-up Questions. DeepSeek can now generate follow-up question suggestions after responses. Click any suggestion to quickly get a new answer.
+- **Experimental**: Fixed several behaviors that could cause DeepSeek to flag accounts as bots. As a result, some extension features such as DeepResearch will noticeably run slower.
+- **Announcement History & Stability**: Added an announcement history panel, improved system prompt scheduling and request reliability, and fixed various bugs and UI/UX issues.
+- **The Future of Better DeepSeek**: I'd like to talk with you about the future of Better DeepSeek. You can reach the [GitHub Discussion](https://github.com/EdgeTypE/better-deepseek/discussions/256) here. I really need your thoughts and ideas.
+
 ### v0.1.16 (2026-11-06)
 - **Full-Session Export**: "Select All" now reads DeepSeek's local history cache, so long conversations export completely (Markdown, PDF, HTML, images) instead of stopping at the messages loaded on the page.
 - **Remote Config on Android**: the app now fetches the published config through the native bridge, keeping feature flags and composer buttons in sync with the browser builds.

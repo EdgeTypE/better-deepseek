@@ -67,8 +67,14 @@
   },
   {
     "id": "deepseek-quotas-v1",
-    "show": true,
+    "show": false,
     "message": "Looks like quotas are coming to DeepSeek. Once the system rolls out, the aggressive bans aimed at stopping free tier abuse will probably stop. [More info.](https://github.com/EdgeTypE/better-deepseek/discussions/231#discussioncomment-19600849) -BDS",
+    "type": "info"
+  },
+  {
+    "id": "bds-future-discussion-v1",
+    "show": true,
+    "message": "I'd like to talk with you about the future of Better DeepSeek and hear your thoughts. Please check out the [GitHub Discussion](https://github.com/EdgeTypE/better-deepseek/discussions/256). -BDS",
     "type": "info"
   }
 ]

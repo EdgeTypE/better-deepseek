@@ -1144,6 +1144,27 @@
       "seeAllChanges": "在 GitHub 上查看 v{{version}} 的全部变更",
       "seeDetailed": "在 GitHub 上查看详细发布说明",
       "features": {
+        "v0_1_17": {
+          "title": "后续问题推荐与 Better DeepSeek 的未来",
+          "features": {
+            "feat_0": {
+              "title": "后续问题推荐 (Follow-up)",
+              "description": "DeepSeek 现在可以在回复后生成后续追问建议。点击任意建议即可快速发送并获取新的回答。"
+            },
+            "feat_1": {
+              "title": "防机器人检测修复（实验性）",
+              "description": "修复了几处可能导致 DeepSeek 将账号判定为机器人的问题。因此，DeepResearch 等部分扩展功能的运行速度会明显变慢。"
+            },
+            "feat_2": {
+              "title": "错误修复与稳定性改进",
+              "description": "新增公告历史面板，改进了系统提示词调度与请求可靠性，并修复了多项界面与交互问题。"
+            },
+            "feat_3": {
+              "title": "关于 Better DeepSeek 的未来",
+              "description": "我想和大家聊一聊 Better DeepSeek 的未来方向。你可以点击<a href='https://github.com/EdgeTypE/better-deepseek/discussions/256' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>这里</a>前往 GitHub Discussion 参与讨论，我非常需要大家的想法和建议。"
+            }
+          }
+        },
         "v0_1_16": {
           "title": "稳定性与可靠性更新",
           "features": {

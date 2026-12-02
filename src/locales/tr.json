@@ -1144,6 +1144,27 @@
       "seeAllChanges": "v{{version}} sürümündeki tüm değişiklikleri GitHub'da gör",
       "seeDetailed": "Detaylı sürüm notlarını GitHub'da gör",
       "features": {
+        "v0_1_17": {
+          "title": "Takip Soruları ve Better DeepSeek'in Geleceği",
+          "features": {
+            "feat_0": {
+              "title": "Takip Soruları (Follow-up)",
+              "description": "DeepSeek artık yanıtların ardından takip soruları üretebiliyor. Bunlara tıklayarak hızlıca yeni cevaplar alabilirsiniz."
+            },
+            "feat_1": {
+              "title": "Bot Tespiti İyileştirmeleri (Deneysel)",
+              "description": "DeepSeek'in hesapları bot olarak tespit etmesine yol açan birkaç durum düzeltildi. Bunun sonucunda DeepResearch gibi bazı eklenti özellikleri bariz bir şekilde daha yavaş çalışacak."
+            },
+            "feat_2": {
+              "title": "Hata Düzeltmeleri ve Güvenilirlik İyileştirmeleri",
+              "description": "Duyuru geçmişi paneli eklendi, sistem istemi zamanlaması ve istek güvenilirliği iyileştirildi, çeşitli arayüz ve hata düzeltmeleri yapıldı."
+            },
+            "feat_3": {
+              "title": "Better DeepSeek'in Geleceği Hakkında",
+              "description": "Better DeepSeek'in geleceği hakkında sizlerle konuşmak istiyorum. <a href='https://github.com/EdgeTypE/better-deepseek/discussions/256' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>Buradan</a> GitHub tartışmasına ulaşabilirsiniz. Fikirlerinize gerçekten ihtiyacım var."
+            }
+          }
+        },
         "v0_1_16": {
           "title": "Kararlılık ve Güvenilirlik Güncellemesi",
           "features": {
