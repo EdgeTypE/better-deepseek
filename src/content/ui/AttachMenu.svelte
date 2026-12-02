@@ -40,7 +40,7 @@
   import { needsCarousel } from "../../lib/composer-layout.js";
   import { VADProcessor } from "../vad-processor.js";
   import { findActiveFileInput } from "../scanner.js";
-  import { sendFileWithMessage } from "../auto.js";
+  import { sendFileWithMessage, findChatEditor } from "../auto.js";
 
   // The native input[type="file"] reference passed from scanner
   let { nativeInput } = $props();
@@ -736,7 +736,7 @@
 
   function estimateDropdownHeight() {
     let itemCount = 0;
-    if (shouldShowUploadFile) itemCount += 1;
+    if (shouldShowUploadFile) itemCount += 2; // includes experimental instruction attachment
     if (shouldShowUploadFolder && supportsFolderUpload) itemCount += 1;
     if (shouldShowGithub) itemCount += 1;
     if (shouldShowWeb) itemCount += 1;
@@ -859,6 +859,21 @@
     if (attachedCount === 0) {
       appState.ui.showToast(t(emptyKey));
     }
+  }
+
+  function handleInstructionFileExperiment() {
+    closeMenu();
+    const target = resolveNativeInput();
+    const editor = findChatEditor();
+    const prompt = String(editor?.value ?? editor?.textContent ?? "").trim();
+    if (!target || !prompt) {
+      appState.ui?.showToast("Start a new chat and type your test message first.");
+      return;
+    }
+    target.dispatchEvent(new CustomEvent("bds:stage-instruction-file", {
+      bubbles: true,
+      detail: JSON.stringify({ prompt }),
+    }));
   }
 
   async function handleUploadFile() {
@@ -1348,6 +1363,9 @@
           ></line><line x1="9" y1="15" x2="15" y2="15"></line></svg
         >
         {t('attachMenu.uploadFile')}
+      </button>
+      <button type="button" class="bds-attach-item" onclick={handleInstructionFileExperiment}>
+        Attach instructions (.txt) · Test
       </button>
       {/if}
       {#if shouldShowUploadFolder && supportsFolderUpload}
