@@ -8,21 +8,16 @@ export function matchingInstructionStage(state, prompt, isFirstTurn, clock = Dat
   return stage;
 }
 
-export function resolveInstructionFileDelivery(state, stage, prefix, payload, preview = false) {
-  // The telemetry preview has no file references; it must not consume the stage.
-  const matches = Boolean(stage && prefix && stage.prefix === prefix);
-  if (preview) return matches;
+export function resolveInstructionFileDelivery(state, stage, preview = false) {
+  // Selecting the manual experiment is explicit consent to omit the inline
+  // instructions. The user verifies the visible upload before sending.
+  // Do not depend on an unverified attachment field or recomputed prefix.
+  if (preview) return Boolean(stage);
   if (!state.instructionFileExperiment) return false;
   state.instructionFileExperiment = null;
 
-  // This deliberately supports a single attachment only. ref_file_ids is an
-  // experimental assumption about the website's request schema, not a new API
-  // call. If absent or ambiguous, leave ordinary inline injection intact.
-  const refs = payload.ref_file_ids;
-  const confirmed = matches && Array.isArray(refs) && refs.length === 1 &&
-    typeof refs[0] === "string" && refs[0].length > 0;
-  if (!confirmed) {
-    console.warn("[BDS] Instruction-file test fell back to inline injection (draft, prefix or file reference did not match).");
+  if (!stage) {
+    console.warn("[BDS] Instruction-file test fell back to inline injection (draft or first-turn context changed, or stage expired).");
     return false;
   }
   console.info("[BDS] Instruction-file test: inline prefix omitted.");

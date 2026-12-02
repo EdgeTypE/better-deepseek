@@ -32,7 +32,7 @@ export function installInstructionFileExperiment(state, doc = document) {
         type: "text/plain",
       }));
       input.files = transfer.files;
-      state.instructionFileExperiment = { prompt: draft, prefix, now };
+      state.instructionFileExperiment = { prompt: draft, now };
       input.dispatchEvent(new Event("change", { bubbles: true }));
       console.info("[BDS] Instruction-file test staged. Wait for the visible upload to finish, then send the unchanged draft.");
     } catch (error) {
