@@ -2,7 +2,7 @@
  * Helpers for normalizing bearer tokens and forwarding page client headers.
  */
 
-export const DEFAULT_CLIENT_VERSION = "2.8.0";
+export const DEFAULT_CLIENT_VERSION = "2.10.0";
 
 const CLIENT_HEADER_KEYS = new Set([
   "x-client-bundle-id",

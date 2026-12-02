@@ -641,3 +641,67 @@ describe("bds:assistant-message-id", () => {
     expect(state.assistantMessageIds.get("s11")).toBe("m11");
   });
 });
+
+describe("injectionState migration and sync", () => {
+  let syncInjectionStateToPage;
+
+  beforeAll(async () => {
+    ({ syncInjectionStateToPage } = await import("../../src/content/bridge.js"));
+    setupBridgeEvents();
+  });
+
+  it("migrates legacy localStorage keys into chrome.storage.local and removes them", async () => {
+    const store = new Map([
+      ["bds_injected_chats", JSON.stringify(["chat-a"])],
+      ["bds_injected_chars", JSON.stringify({ "chat-a": "Alice" })],
+      ["bds_injected_entries", JSON.stringify({ "chat-a": ["sp_1"] })],
+    ]);
+    vi.stubGlobal("localStorage", {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    });
+
+    const received = [];
+    const onSync = (e) => received.push(JSON.parse(e.detail));
+    window.addEventListener("bds:injection-state-sync", onSync);
+
+    try {
+      syncInjectionStateToPage();
+      await Promise.resolve();
+    } finally {
+      window.removeEventListener("bds:injection-state-sync", onSync);
+      vi.unstubAllGlobals();
+    }
+
+    expect(store.has("bds_injected_chats")).toBe(false);
+    expect(store.has("bds_injected_chars")).toBe(false);
+    expect(store.has("bds_injected_entries")).toBe(false);
+    expect(received).toHaveLength(1);
+    expect(received[0]).toEqual({
+      chats: ["chat-a"],
+      chars: { "chat-a": "Alice" },
+      entries: { "chat-a": ["sp_1"] },
+    });
+  });
+
+  it("persists bds:injection-state-update events to chrome.storage.local", async () => {
+    const setSpy = vi.spyOn(chrome.storage.local, "set");
+    window.dispatchEvent(new CustomEvent("bds:injection-state-update", {
+      detail: JSON.stringify({
+        chats: ["chat-b"],
+        chars: { "chat-b": "Bob" },
+        entries: { "chat-b": ["sp_2"] },
+      }),
+    }));
+
+    expect(setSpy).toHaveBeenCalledWith({
+      bds_injection_state: {
+        chats: ["chat-b"],
+        chars: { "chat-b": "Bob" },
+        entries: { "chat-b": ["sp_2"] },
+      },
+    });
+    setSpy.mockRestore();
+  });
+});

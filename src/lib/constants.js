@@ -26,6 +26,7 @@ export const STORAGE_KEYS = {
   deepCodeOnboarded: "bds_deep_code_onboarded",
   commandMappings: "bds_command_mappings",
   mcpServers: "bds_mcp_servers",
+  injectionState: "bds_injection_state",
 };
 
 
@@ -36,6 +37,8 @@ export const BRIDGE_EVENTS = {
   requestConfig: "bds:request-config",
   networkState: "bds:network-state",
   markVoiceMessage: "bds:mark-voice-message",
+  injectionStateSync: "bds:injection-state-sync",
+  injectionStateUpdate: "bds:injection-state-update",
   /** One-shot excerpt the user picked from an answer; consumed by the next request. */
   quoteContext: "bds:quote-context",
   /** Emitted by the injected script once the excerpt has been attached. */

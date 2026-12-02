@@ -70,7 +70,24 @@ function isEditingFirstMessageInDom(doc) {
   if (active && active.tagName === "TEXTAREA" && firstMsg.contains(active)) {
     return true;
   }
-  return Boolean(firstMsg.querySelector?.("textarea"));
+  if (firstMsg.querySelector?.("textarea")) {
+    return true;
+  }
+  // DeepSeek renders the edit box (<CT>/<Cf>) as a sibling next to `.ds-message`
+  // inside the single-message wrapper div.
+  const msgWrapper = firstMsg.parentElement;
+  if (
+    msgWrapper &&
+    msgWrapper !== doc.body &&
+    (typeof msgWrapper.querySelectorAll !== "function" ||
+      msgWrapper.querySelectorAll(".ds-message").length <= 1)
+  ) {
+    if (active && active.tagName === "TEXTAREA" && msgWrapper.contains?.(active)) {
+      return true;
+    }
+    return Boolean(msgWrapper.querySelector?.("textarea"));
+  }
+  return false;
 }
 
 export function recordComposerText(state, text, nowMs = Date.now()) {
@@ -124,7 +141,9 @@ export function installInputTracker(state, doc = typeof document !== "undefined"
   if (!doc || !doc.addEventListener) return () => {};
 
   const captureFromTarget = (event) => {
-    const text = extractElementText(event?.target);
+    const target = event?.target;
+    if (target?.classList?.contains?.("bds-input")) return;
+    const text = extractElementText(target);
     if (text) recordComposerText(state, text);
   };
 
@@ -134,6 +153,7 @@ export function installInputTracker(state, doc = typeof document !== "undefined"
     const textareas = doc.querySelectorAll?.("textarea");
     if (textareas) {
       for (const ta of textareas) {
+        if (ta?.classList?.contains?.("bds-input")) continue;
         const text = extractElementText(ta);
         if (text) recordComposerText(state, text);
       }

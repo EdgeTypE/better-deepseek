@@ -3,7 +3,7 @@
  */
 
 import state from "./state.js";
-import { BRIDGE_EVENTS, DEFAULT_SYSTEM_PROMPT } from "../lib/constants.js";
+import { BRIDGE_EVENTS, DEFAULT_SYSTEM_PROMPT, STORAGE_KEYS } from "../lib/constants.js";
 import { isBuiltinSystemPromptEntry } from "../lib/system-prompt-entries.js";
 import { findLatestAssistantMessageNode, collectMessageNodes, scheduleScan } from "./scanner.js";
 import { finalizeLongWork } from "./files/long-work.js";
@@ -48,8 +48,24 @@ export function setupBridgeEvents() {
 
   handlers[BRIDGE_EVENTS.requestConfig] = () => {
     pushConfigToPage();
+    syncInjectionStateToPage();
   };
   window.addEventListener(BRIDGE_EVENTS.requestConfig, handlers[BRIDGE_EVENTS.requestConfig]);
+
+  handlers[BRIDGE_EVENTS.injectionStateUpdate] = (event) => {
+    let detail = event && event.detail ? event.detail : null;
+    if (typeof detail === "string") {
+      try { detail = JSON.parse(detail); } catch { return; }
+    }
+    if (!detail || typeof detail !== "object") return;
+    persistInjectionState(normalizeInjectionState(detail));
+  };
+  window.addEventListener(
+    BRIDGE_EVENTS.injectionStateUpdate,
+    handlers[BRIDGE_EVENTS.injectionStateUpdate]
+  );
+
+  syncInjectionStateToPage();
 
   handlers["bds:deep-code-toggle-state"] = () => {
     pushConfigToPage();
@@ -583,6 +599,140 @@ export async function discoverMcpToolSchemas({ force = false } = {}) {
 
   state.mcpToolSchemas = schemas;
   return schemas;
+}
+
+const LEGACY_INJECTION_LS_KEYS = {
+  chats: "bds_injected_chats",
+  chars: "bds_injected_chars",
+  entries: "bds_injected_entries",
+};
+
+function normalizeInjectionState(raw) {
+  const chats = Array.isArray(raw?.chats)
+    ? [...new Set(raw.chats.map(String))].slice(-50)
+    : [];
+  const chars = {};
+  if (raw?.chars && typeof raw.chars === "object") {
+    const entries = Object.entries(raw.chars).slice(-50);
+    for (const [k, v] of entries) {
+      if (k && typeof v === "string") chars[k] = v;
+    }
+  }
+  const entriesMap = {};
+  if (raw?.entries && typeof raw.entries === "object") {
+    const pairs = Object.entries(raw.entries).slice(-50);
+    for (const [k, list] of pairs) {
+      if (k && Array.isArray(list)) {
+        entriesMap[k] = [...new Set(list.map(String))];
+      }
+    }
+  }
+  return { chats, chars, entries: entriesMap };
+}
+
+function mergeInjectionStates(base, extra) {
+  const mergedChats = [...base.chats];
+  for (const id of extra.chats) {
+    if (!mergedChats.includes(id)) mergedChats.push(id);
+  }
+  const mergedChars = { ...base.chars, ...extra.chars };
+  const mergedEntries = { ...base.entries };
+  for (const [convId, list] of Object.entries(extra.entries)) {
+    const existing = Array.isArray(mergedEntries[convId]) ? mergedEntries[convId] : [];
+    const combined = [...existing];
+    for (const entryId of list) {
+      if (!combined.includes(entryId)) combined.push(entryId);
+    }
+    mergedEntries[convId] = combined;
+  }
+  return normalizeInjectionState({
+    chats: mergedChats,
+    chars: mergedChars,
+    entries: mergedEntries,
+  });
+}
+
+function consumeLegacyLocalStorageInjectionState() {
+  if (typeof localStorage === "undefined") return null;
+  let found = false;
+  const legacy = { chats: [], chars: {}, entries: {} };
+  try {
+    const rawChats = localStorage.getItem(LEGACY_INJECTION_LS_KEYS.chats);
+    if (rawChats !== null) {
+      found = true;
+      try { legacy.chats = JSON.parse(rawChats) || []; } catch { /* ignore */ }
+      localStorage.removeItem(LEGACY_INJECTION_LS_KEYS.chats);
+    }
+    const rawChars = localStorage.getItem(LEGACY_INJECTION_LS_KEYS.chars);
+    if (rawChars !== null) {
+      found = true;
+      try { legacy.chars = JSON.parse(rawChars) || {}; } catch { /* ignore */ }
+      localStorage.removeItem(LEGACY_INJECTION_LS_KEYS.chars);
+    }
+    const rawEntries = localStorage.getItem(LEGACY_INJECTION_LS_KEYS.entries);
+    if (rawEntries !== null) {
+      found = true;
+      try { legacy.entries = JSON.parse(rawEntries) || {}; } catch { /* ignore */ }
+      localStorage.removeItem(LEGACY_INJECTION_LS_KEYS.entries);
+    }
+  } catch {
+    return null;
+  }
+  return found ? normalizeInjectionState(legacy) : null;
+}
+
+function persistInjectionState(nextState) {
+  try {
+    if (typeof chrome !== "undefined" && chrome.storage?.local?.set) {
+      chrome.storage.local.set({ [STORAGE_KEYS.injectionState]: nextState });
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function dispatchInjectionState(nextState) {
+  window.dispatchEvent(
+    new CustomEvent(BRIDGE_EVENTS.injectionStateSync, {
+      detail: JSON.stringify(nextState),
+    })
+  );
+}
+
+/**
+ * Load persisted injection state from chrome.storage.local, migrate and clean
+ * up any legacy page localStorage keys, and push the state to the MAIN world.
+ */
+export function syncInjectionStateToPage() {
+  const legacy = consumeLegacyLocalStorageInjectionState();
+  let settled = false;
+
+  const finish = (storedRaw) => {
+    if (settled) return;
+    settled = true;
+    const stored = normalizeInjectionState(storedRaw);
+    const merged = legacy ? mergeInjectionStates(stored, legacy) : stored;
+    if (legacy) {
+      persistInjectionState(merged);
+    }
+    dispatchInjectionState(merged);
+  };
+
+  try {
+    if (typeof chrome !== "undefined" && chrome.storage?.local?.get) {
+      const maybePromise = chrome.storage.local.get(
+        [STORAGE_KEYS.injectionState],
+        (res) => finish(res?.[STORAGE_KEYS.injectionState])
+      );
+      if (maybePromise && typeof maybePromise.then === "function") {
+        maybePromise.then((res) => finish(res?.[STORAGE_KEYS.injectionState])).catch(() => finish(null));
+      }
+      return;
+    }
+  } catch {
+    /* fall through */
+  }
+  finish(null);
 }
 
 /**

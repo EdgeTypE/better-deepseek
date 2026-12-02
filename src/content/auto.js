@@ -931,10 +931,10 @@ export function setChatInputText(text) {
   return false;
 }
 
-const SEND_INITIAL_DELAY_MS = 500;
+const SEND_INITIAL_DELAY_MS = 1_500;
 const SEND_RETRY_DELAY_MS = 200;
 const SEND_MAX_WAIT_MS = 120_000;
-const SEND_ENTER_FALLBACK_AFTER_MS = 1_200;
+const SEND_ENTER_FALLBACK_AFTER_MS = 2_200;
 const SEND_POST_CLICK_LIMIT_CHECK_MS = 50;
 const OVER_LIMIT_RE = /over\s+limit\s+by|content\s+is\s+too\s+long|please\s+shorten\s+it/i;
 

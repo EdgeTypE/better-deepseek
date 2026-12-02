@@ -467,4 +467,121 @@ describe("telemetry-sync", () => {
 
     restore();
   });
+
+  it("detects editing message 1 when the edit textarea is rendered as a sibling next to .ds-message", () => {
+    const firstWrapper = document.createElement("div");
+    const firstMsg = document.createElement("div");
+    firstMsg.className = "ds-message";
+    const editBox = document.createElement("div");
+    const editTa = document.createElement("textarea");
+    editTa.value = "Edited sibling first message";
+    editBox.appendChild(editTa);
+    firstWrapper.append(firstMsg, editBox);
+
+    const replyWrapper = document.createElement("div");
+    const replyMsg = document.createElement("div");
+    replyMsg.className = "ds-message";
+    const md = document.createElement("div");
+    md.className = "ds-markdown";
+    md.textContent = "Previous reply";
+    replyMsg.appendChild(md);
+    replyWrapper.appendChild(replyMsg);
+
+    const composerWrapper = document.createElement("div");
+    const composerTa = document.createElement("textarea");
+    composerWrapper.appendChild(composerTa);
+
+    document.body.append(firstWrapper, replyWrapper, composerWrapper);
+
+    const state = makeState();
+    const restore = patchTelemetryStringify(state, JSON, document);
+    recordComposerText(state, editTa.value);
+
+    const sendClickParsed = JSON.parse(
+      JSON.stringify({
+        event_name: "send_button_click",
+        event_params: {
+          chat_session_id: "edit-sibling-1",
+          model_type: "default",
+          is_edit_mode: 1,
+          prompt_length: editTa.value.length,
+        },
+      })
+    );
+    const completionParsed = JSON.parse(
+      JSON.stringify({
+        event_name: "chatCompletionApi",
+        event_params: {
+          scene: "editMessage",
+          chatSessionId: "edit-sibling-1",
+          modelType: "default",
+          messageId: "1",
+          promptLength: editTa.value.length,
+        },
+      })
+    );
+
+    const realPayload = {
+      chat_session_id: "edit-sibling-1",
+      message_id: 1,
+      prompt: editTa.value,
+    };
+    const now = consumePreparedTimestamp(realPayload, state);
+    mutatePayload(realPayload, state, { now });
+
+    expect(realPayload.prompt).toContain("SYSTEM_INSTRUCTIONS");
+    expect(sendClickParsed.event_params.prompt_length).toBe(realPayload.prompt.length);
+    expect(completionParsed.event_params.promptLength).toBe(realPayload.prompt.length);
+
+    restore();
+  });
+
+  it("does not treat editing message 3 as editing message 1 when wrapper siblings exist", () => {
+    const firstWrapper = document.createElement("div");
+    const firstMsg = document.createElement("div");
+    firstMsg.className = "ds-message";
+    firstMsg.textContent = "First user prompt";
+    firstWrapper.appendChild(firstMsg);
+
+    const thirdWrapper = document.createElement("div");
+    const thirdMsg = document.createElement("div");
+    thirdMsg.className = "ds-message";
+    const editBox = document.createElement("div");
+    const editTa = document.createElement("textarea");
+    editTa.value = "Edited later user message";
+    editBox.appendChild(editTa);
+    thirdWrapper.append(thirdMsg, editBox);
+
+    document.body.append(firstWrapper, thirdWrapper);
+
+    const state = makeState({ injectSystemDateTime: false });
+    const restore = patchTelemetryStringify(state, JSON, document);
+    recordComposerText(state, editTa.value);
+
+    const sendClickParsed = JSON.parse(
+      JSON.stringify({
+        event_name: "send_button_click",
+        event_params: {
+          chat_session_id: "edit-sibling-3",
+          model_type: "default",
+          is_edit_mode: 1,
+          prompt_length: editTa.value.length,
+        },
+      })
+    );
+
+    const realPayload = {
+      chat_session_id: "edit-sibling-3",
+      message_id: 3,
+      parent_message_id: 2,
+      prompt: editTa.value,
+    };
+    const now = consumePreparedTimestamp(realPayload, state);
+    mutatePayload(realPayload, state, { now });
+
+    expect(realPayload.prompt).not.toContain("SYSTEM_INSTRUCTIONS");
+    expect(sendClickParsed.event_params.prompt_length).toBe(realPayload.prompt.length);
+
+    restore();
+  });
 });

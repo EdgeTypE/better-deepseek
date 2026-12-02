@@ -15,6 +15,7 @@ import {
   captureClientHeader,
   normalizeBearerToken,
 } from "./client-headers.js";
+import { createNativeXhrRequester } from "./native-xhr.js";
 import {
   installInputTracker,
   patchSendBeacon,
@@ -28,7 +29,10 @@ import {
     configUpdate: "bds:config-update",
     deepResearchConfigUpdate: "bds:deep-research-config-update",
     requestConfig: "bds:request-config",
+    networkState: "bds:network-state",
     markVoiceMessage: "bds:mark-voice-message",
+    injectionStateSync: "bds:injection-state-sync",
+    injectionStateUpdate: "bds:injection-state-update",
     quoteContext: "bds:quote-context",
     quoteContextConsumed: "bds:quote-context-consumed",
     sessionData: "bds:session-data",
@@ -44,44 +48,89 @@ import {
 
   const CHAT_COMPLETION_PATH = "/api/v0/chat/completion";
 
+  const injectionStore = {
+    chats: [],
+    chars: {},
+    entries: {},
+  };
+
+  function emitInjectionStateUpdate() {
+    window.dispatchEvent(
+      new CustomEvent(EVENTS.injectionStateUpdate, {
+        detail: JSON.stringify(injectionStore),
+      })
+    );
+  }
+
+  function hydrateInjectionStore(incoming) {
+    if (!incoming || typeof incoming !== "object") return;
+    if (Array.isArray(incoming.chats)) {
+      const merged = [...incoming.chats];
+      for (const id of injectionStore.chats) {
+        if (!merged.includes(id)) merged.push(id);
+      }
+      injectionStore.chats = merged.slice(-50);
+    }
+    if (incoming.chars && typeof incoming.chars === "object") {
+      const mergedChars = { ...incoming.chars, ...injectionStore.chars };
+      const keys = Object.keys(mergedChars);
+      while (keys.length > 50) {
+        delete mergedChars[keys.shift()];
+      }
+      injectionStore.chars = mergedChars;
+    }
+    if (incoming.entries && typeof incoming.entries === "object") {
+      const mergedEntries = { ...incoming.entries };
+      for (const [convId, list] of Object.entries(injectionStore.entries)) {
+        const existing = Array.isArray(mergedEntries[convId]) ? mergedEntries[convId] : [];
+        const combined = [...existing];
+        if (Array.isArray(list)) {
+          for (const entryId of list) {
+            if (!combined.includes(entryId)) combined.push(entryId);
+          }
+        }
+        mergedEntries[convId] = combined;
+      }
+      const keys = Object.keys(mergedEntries);
+      while (keys.length > 50) {
+        delete mergedEntries[keys.shift()];
+      }
+      injectionStore.entries = mergedEntries;
+    }
+  }
+
   function getInjectedChats() {
-    try { return JSON.parse(localStorage.getItem('bds_injected_chats') || '[]'); } catch { return []; }
+    return injectionStore.chats;
   }
   function addInjectedChat(id) {
-    const chats = getInjectedChats();
-    if (!chats.includes(id)) {
-      chats.push(id);
-      if (chats.length > 50) chats.shift();
-      localStorage.setItem('bds_injected_chats', JSON.stringify(chats));
+    if (!injectionStore.chats.includes(id)) {
+      injectionStore.chats.push(id);
+      if (injectionStore.chats.length > 50) injectionStore.chats.shift();
+      emitInjectionStateUpdate();
     }
   }
   function getInjectedCharacters() {
-    try { return JSON.parse(localStorage.getItem('bds_injected_chars') || '{}'); } catch { return {}; }
+    return injectionStore.chars;
   }
   function setInjectedCharacter(id, name) {
-    const chars = getInjectedCharacters();
-    chars[id] = name;
-    const keys = Object.keys(chars);
-    if (keys.length > 50) delete chars[keys[0]];
-    localStorage.setItem('bds_injected_chars', JSON.stringify(chars));
+    injectionStore.chars[id] = name;
+    const keys = Object.keys(injectionStore.chars);
+    if (keys.length > 50) delete injectionStore.chars[keys[0]];
+    emitInjectionStateUpdate();
   }
 
   function getInjectedEntries(convId) {
-    try {
-      const all = JSON.parse(localStorage.getItem('bds_injected_entries') || '{}');
-      return all[convId] || [];
-    } catch { return []; }
+    return injectionStore.entries[convId] || [];
   }
 
   function markEntryInjected(convId, entryId) {
-    try {
-      const all = JSON.parse(localStorage.getItem('bds_injected_entries') || '{}');
-      if (!all[convId]) all[convId] = [];
-      if (!all[convId].includes(entryId)) all[convId].push(entryId);
-      const keys = Object.keys(all);
-      if (keys.length > 50) delete all[keys[0]];
-      localStorage.setItem('bds_injected_entries', JSON.stringify(all));
-    } catch { /* ignore */ }
+    if (!injectionStore.entries[convId]) injectionStore.entries[convId] = [];
+    if (!injectionStore.entries[convId].includes(entryId)) {
+      injectionStore.entries[convId].push(entryId);
+      const keys = Object.keys(injectionStore.entries);
+      if (keys.length > 50) delete injectionStore.entries[keys[0]];
+      emitInjectionStateUpdate();
+    }
   }
 
   function findAuthTokenInStorage() {
@@ -286,6 +335,21 @@ import {
     state.pendingConfigSync = block || null;
   });
 
+  window.addEventListener(EVENTS.injectionStateSync, (event) => {
+    let detail = event && event.detail ? event.detail : null;
+    if (typeof detail === "string") {
+      try {
+        detail = JSON.parse(detail);
+      } catch {
+        detail = null;
+      }
+    }
+    hydrateInjectionStore(detail);
+  });
+
+  // ── Capture unpatched XHR transport before patching network APIs ──
+  const sendNativeXhrJson = createNativeXhrRequester();
+
   // ── Listen for on-demand history messages request ──
   window.addEventListener("bds:request-history-msgs", async (event) => {
     let detail = event && event.detail ? event.detail : {};
@@ -295,7 +359,7 @@ import {
     const sessionId = detail?.sessionId;
     if (!sessionId) return;
 
-    const url = `${HISTORY_MSGS_URL}?chat_session_id=${encodeURIComponent(sessionId)}&cache_version=6&cache_reset_at=1`;
+    const url = `${HISTORY_MSGS_URL}?chat_session_id=${encodeURIComponent(sessionId)}`;
     const headers = buildDeepSeekApiHeaders({
       authToken: state.authToken,
       capturedHeaders: state.clientHeaders,
@@ -303,19 +367,19 @@ import {
     });
 
     try {
-      const response = await _originalFetch(url, { method: "GET", headers, credentials: "include" });
-      if (!response.ok) {
-        console.warn("[BDS] history_mgs fetch failed:", response.status);
+      const response = await sendNativeXhrJson({ method: "GET", url, headers });
+      if (!response.ok || !response.data) {
+        console.warn("[BDS] history_msgs request failed:", response.status);
         window.dispatchEvent(new CustomEvent("bds:history-msgs-error", {
           detail: JSON.stringify({ sessionId, error: `http ${response.status}` }),
         }));
         return;
       }
-      const data = await response.json();
+      const data = response.data;
       data.__bdsExplicit = true;
       window.dispatchEvent(new CustomEvent("bds:history-msgs", { detail: JSON.stringify(data) }));
     } catch (e) {
-      console.warn("[BDS] history_msgs fetch error:", e);
+      console.warn("[BDS] history_msgs request error:", e);
       window.dispatchEvent(new CustomEvent("bds:history-msgs-error", {
         detail: JSON.stringify({ sessionId, error: String((e && e.message) || e) }),
       }));
@@ -326,7 +390,7 @@ import {
   // DeepSeek's native voice stream is authorized by a short-lived ticket
   // (`POST /api/v0/auth/ticket {scope:"tts"}`). The request carries the same
   // Bearer token the app itself sends, and that token only exists in the MAIN
-  // world — so the fetch happens here and the ticket is handed back as an event.
+  // world — so the request happens here and the ticket is handed back as an event.
   window.addEventListener("bds:request-tts-ticket", async (event) => {
     let detail = event && event.detail ? event.detail : {};
     if (typeof detail === "string") {
@@ -343,17 +407,16 @@ import {
 
     let result = { ok: false, error: "request failed" };
     try {
-      const response = await _originalFetch(TTS_TICKET_URL, {
+      const response = await sendNativeXhrJson({
         method: "POST",
+        url: TTS_TICKET_URL,
         headers,
-        credentials: "include",
         body: JSON.stringify({ scope: "tts" }),
       });
       if (!response.ok) {
         result = { ok: false, error: `http ${response.status}` };
       } else {
-        const data = await response.json();
-        const ticket = data?.data?.biz_data?.ticket;
+        const ticket = response.data?.data?.biz_data?.ticket;
         result = ticket
           ? { ok: true, ticket }
           : { ok: false, error: "no ticket in response" };
@@ -369,9 +432,6 @@ import {
 
   // ── Request initial config ──
   requestConfigFromContentScript();
-
-  // ── Capture original fetch before patching, for internal use ──
-  const _originalFetch = window.fetch.bind(window);
 
   // ── Patch network APIs ──
   installInputTracker(state);

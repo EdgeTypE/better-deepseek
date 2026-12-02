@@ -72,7 +72,7 @@ describe("auto integration", () => {
     const { handleAutoWebFetch } = await importAutoModule();
 
     await handleAutoWebFetch("https://example.com");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     const input = document.querySelector('input[type="file"]');
     const editor = document.querySelector("#chat-input");
@@ -101,7 +101,7 @@ describe("auto integration", () => {
     const { injectPureTextAndSend } = await importAutoModule();
 
     const sendResult = injectPureTextAndSend("Deep Research approval prompt");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(document.querySelector("#chat-input").value).toBe("Deep Research approval prompt");
     expect(document.querySelector("button").click).toHaveBeenCalledOnce();
@@ -125,7 +125,7 @@ describe("auto integration", () => {
       "Deep Research inline step result",
       { inlineText: "BOUNDED INLINE DIGEST" },
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(document.querySelector("#chat-input").value).toBe("BOUNDED INLINE DIGEST");
     expect(document.querySelector("#chat-input").value).not.toContain("FULL FILE CONTENT");
@@ -162,7 +162,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:AUTO] Search Result\n</BetterDeepSeek>",
       "Auto search result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(file.text).not.toHaveBeenCalled();
     expect(input.files).toHaveLength(1);
@@ -201,7 +201,7 @@ describe("auto integration", () => {
         overLimitEmergencyText: "EMERGENCY DIGEST",
       },
     );
-    await vi.advanceTimersByTimeAsync(1_400);
+    await vi.advanceTimersByTimeAsync(3_400);
 
     expect(editor.value).toBe("FALLBACK DIGEST");
     expect(sendButton.click).toHaveBeenCalledOnce();
@@ -235,7 +235,7 @@ describe("auto integration", () => {
         overLimitEmergencyText: "EMERGENCY DIGEST",
       },
     );
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(5_000);
 
     expect(editor.value).toBe("EMERGENCY DIGEST");
     expect(sendButton.click).toHaveBeenCalledOnce();
@@ -264,7 +264,7 @@ describe("auto integration", () => {
         overLimitEmergencyText: "EMERGENCY DIGEST",
       },
     );
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(5_000);
 
     expect(document.querySelector("#chat-input").value).toBe("EMERGENCY DIGEST");
     expect(sendButton.click).not.toHaveBeenCalled();
@@ -378,7 +378,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(search.click).not.toHaveBeenCalled();
     expect(send.click).toHaveBeenCalledOnce();
@@ -412,7 +412,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step 2 result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(buttons[0].click).not.toHaveBeenCalled();
     expect(buttons[1].click).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe("auto integration", () => {
 
     const { injectPureTextAndSend } = await importAutoModule();
     const sendResult = injectPureTextAndSend("<BetterDeepSeek>\n[BDS:AUTO] Text transition\n</BetterDeepSeek>");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(attach.click).not.toHaveBeenCalled();
     expect(search.click).not.toHaveBeenCalled();
@@ -499,7 +499,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(input.files).toHaveLength(1);
     expect(attach.click).not.toHaveBeenCalled();
@@ -546,7 +546,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(upload.click).not.toHaveBeenCalled();
     expect(search.click).not.toHaveBeenCalled();
@@ -594,7 +594,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(expand.click).not.toHaveBeenCalled();
     expect(search.click).not.toHaveBeenCalled();
@@ -642,7 +642,7 @@ describe("auto integration", () => {
 
     const { injectPureTextAndSend } = await importAutoModule();
     const sendResult = injectPureTextAndSend("<BetterDeepSeek>\n[BDS:AUTO] Text transition\n</BetterDeepSeek>");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(chip.click).not.toHaveBeenCalled();
     expect(send.click).toHaveBeenCalledOnce();
@@ -680,7 +680,7 @@ describe("auto integration", () => {
       "<BetterDeepSeek>\n[BDS:DEEP_RESEARCH] Step result\n</BetterDeepSeek>",
       "Deep Research step result",
     );
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(share.click).not.toHaveBeenCalled();
     expect(send.click).toHaveBeenCalledOnce();
@@ -758,7 +758,7 @@ describe("auto integration", () => {
     freshState.settings.githubToken = "ghp_secret";
 
     await handleAutoGitHubFetch("owner/repo");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     const input = document.querySelector('input[type="file"]');
     expect(readerMocks.fetchGitHubRepo).toHaveBeenCalledWith(
@@ -788,7 +788,7 @@ describe("auto integration", () => {
     const { handleAutoYouTubeFetch } = await importAutoModule();
 
     await handleAutoYouTubeFetch("https://youtu.be/demo");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(document.querySelector('input[type="file"]').files).toHaveLength(1);
     expect(document.querySelector("button").click).toHaveBeenCalledOnce();
@@ -805,7 +805,7 @@ describe("auto integration", () => {
     const { handleAutoSearch } = await importAutoModule();
 
     await handleAutoSearch("test query", 3);
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     const input = document.querySelector('input[type="file"]');
     const editor = document.querySelector("#chat-input");
@@ -867,7 +867,7 @@ describe("auto integration", () => {
     const { handleAutoSearch } = await importAutoModule();
 
     await handleAutoSearch("bad query");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     const input = document.querySelector('input[type="file"]');
     expect(input.files[0].name).toContain("search_error_bad_query");
@@ -885,10 +885,10 @@ describe("auto integration", () => {
     const { handleAutoSearch } = await importAutoModule();
 
     await handleAutoSearch("retry query");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     await handleAutoSearch("retry query");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(readerMocks.searchWeb).toHaveBeenCalledTimes(2);
   });
@@ -905,10 +905,10 @@ describe("auto integration", () => {
     const { handleAutoSearchForRun, getRunSearchQueries } = await importAutoModule();
 
     await handleAutoSearchForRun("run query", 0, "run-1");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     await handleAutoSearchForRun("run query", 0, "run-1");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(readerMocks.searchWeb).toHaveBeenCalledTimes(2);
     const runQueries = getRunSearchQueries("run-1");
@@ -936,7 +936,7 @@ describe("auto integration", () => {
 
     setupAutoDom();
     await handleAutoSearch("injection retry");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(readerMocks.searchWeb).toHaveBeenCalledTimes(2);
   });
@@ -962,7 +962,7 @@ describe("auto integration", () => {
 
     setupAutoDom();
     await handleAutoSearchForRun("run injection retry", 0, "run-injection");
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(1_600);
 
     expect(readerMocks.searchWeb).toHaveBeenCalledTimes(2);
     const runQueries = getRunSearchQueries("run-injection");
@@ -1046,7 +1046,7 @@ describe("handleAutoMcpCall", () => {
         "assets/",
       ]);
       const callPromise = handleAutoListDir("src");
-      await vi.advanceTimersByTimeAsync(600);
+      await vi.advanceTimersByTimeAsync(1_600);
       await callPromise;
 
       const editor = document.querySelector("#chat-input");
@@ -1068,7 +1068,7 @@ describe("handleAutoMcpCall", () => {
         "models/encoder.js",
       ]);
       const callPromise = handleAutoListDir("");
-      await vi.advanceTimersByTimeAsync(600);
+      await vi.advanceTimersByTimeAsync(1_600);
       await callPromise;
 
       const editor = document.querySelector("#chat-input");
@@ -1081,7 +1081,7 @@ describe("handleAutoMcpCall", () => {
     it("injects an error when the path is a file, not a directory", async () => {
       const { handleAutoListDir } = await importWithPaths(["README.md", "src/index.js"]);
       const callPromise = handleAutoListDir("README.md");
-      await vi.advanceTimersByTimeAsync(600);
+      await vi.advanceTimersByTimeAsync(1_600);
       await callPromise;
 
       const editor = document.querySelector("#chat-input");
@@ -1092,7 +1092,7 @@ describe("handleAutoMcpCall", () => {
     it("injects an error when the directory is not found", async () => {
       const { handleAutoListDir } = await importWithPaths(["src/index.js"]);
       const callPromise = handleAutoListDir("missing");
-      await vi.advanceTimersByTimeAsync(600);
+      await vi.advanceTimersByTimeAsync(1_600);
       await callPromise;
 
       const editor = document.querySelector("#chat-input");
@@ -1102,7 +1102,7 @@ describe("handleAutoMcpCall", () => {
     it("does not re-list the same directory twice", async () => {
       const { handleAutoListDir } = await importWithPaths(["src/index.js", "src/utils/helpers.js"]);
       let callPromise = handleAutoListDir("src");
-      await vi.advanceTimersByTimeAsync(600);
+      await vi.advanceTimersByTimeAsync(1_600);
       await callPromise;
       document.querySelector("#chat-input").value = "";
 
