@@ -22,6 +22,12 @@ import {
   isBdsInjectedControl,
   isNativeComposerModeToggle,
 } from "../lib/composer-dom.js";
+import {
+  installAutoActivityTracker,
+  waitForAutoActivityGate,
+} from "./auto-activity-gate.js";
+
+installAutoActivityTracker();
 
 const TOOL_TO_SKILL = {
   PPTX: { tag: "pptx", skill: PPTX_SKILL },
@@ -1243,7 +1249,11 @@ function sendCurrentChatInput(logLabel = "Auto message") {
   return sendCurrentChatInputResult(logLabel).then((result) => result.ok);
 }
 
-async function sendTextWithOverLimitFallbacks(textAttempts, logLabel) {
+async function sendTextWithOverLimitFallbacks(textAttempts, logLabel, { skipActivityGate = false } = {}) {
+  if (!skipActivityGate) {
+    await waitForAutoActivityGate();
+  }
+
   const attempts = textAttempts
     .map((text) => String(text || ""))
     .filter((text, index, arr) => text && arr.indexOf(text) === index);
@@ -1273,6 +1283,8 @@ export async function sendPromptToChat(promptText, logLabel = "Auto prompt messa
 }
 
 export async function sendFileWithMessage(file, autoMessage = "", logLabel = "Auto file message", options = {}) {
+  await waitForAutoActivityGate();
+
   const nativeInput = findNativeFileInput();
   const fallbackTexts = [
     options.overLimitFallbackText,
@@ -1285,7 +1297,7 @@ export async function sendFileWithMessage(file, autoMessage = "", logLabel = "Au
       return sendTextWithOverLimitFallbacks([
         options.inlineText,
         ...fallbackTexts,
-      ], logLabel);
+      ], logLabel, { skipActivityGate: true });
     }
 
     let fileContent;
@@ -1303,7 +1315,7 @@ export async function sendFileWithMessage(file, autoMessage = "", logLabel = "Au
     return sendTextWithOverLimitFallbacks([
       fullMessage,
       ...fallbackTexts,
-    ], logLabel);
+    ], logLabel, { skipActivityGate: true });
   }
 
   // normal path: file input exists, load the file
@@ -1323,7 +1335,7 @@ export async function sendFileWithMessage(file, autoMessage = "", logLabel = "Au
   return sendTextWithOverLimitFallbacks([
     autoMessage,
     ...fallbackTexts,
-  ], logLabel);
+  ], logLabel, { skipActivityGate: true });
 }
 
 async function injectFileAndSend(file, autoMessage = "") {

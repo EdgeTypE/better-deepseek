@@ -885,6 +885,11 @@
     "loadingIndicator": {
       "working": "Çalışıyor..."
     },
+    "autoActivityGate": {
+      "title": "Otomatik akış duraklatıldı",
+      "description": "Devam etmek için Devam Et'e tıklayın.",
+      "continueButton": "Devam Et"
+    },
     "ragPreview": {
       "title": "RAG eşleşen dosyalar",
       "moreFiles": "+{{count}} dosya daha",

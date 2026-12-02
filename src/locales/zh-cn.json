@@ -885,6 +885,11 @@
     "loadingIndicator": {
       "working": "处理中…"
     },
+    "autoActivityGate": {
+      "title": "自动流程已暂停",
+      "description": "点击“继续”以恢复运行。",
+      "continueButton": "继续"
+    },
     "ragPreview": {
       "title": "RAG 匹配文件",
       "moreFiles": "还有 {{count}} 个文件",

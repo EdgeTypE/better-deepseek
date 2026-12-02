@@ -885,6 +885,11 @@
     "loadingIndicator": {
       "working": "در حال انجام..."
     },
+    "autoActivityGate": {
+      "title": "اجرای خودکار متوقف شد",
+      "description": "برای ادامه روی ادامه کلیک کنید.",
+      "continueButton": "ادامه"
+    },
     "ragPreview": {
       "title": "فایل‌های منطبق RAG",
       "moreFiles": "+{{count}} فایل دیگر",

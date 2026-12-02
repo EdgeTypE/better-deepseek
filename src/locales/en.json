@@ -885,6 +885,11 @@
     "loadingIndicator": {
       "working": "Working..."
     },
+    "autoActivityGate": {
+      "title": "Automatic run paused",
+      "description": "Click Continue to resume.",
+      "continueButton": "Continue"
+    },
     "ragPreview": {
       "title": "RAG matched files",
       "moreFiles": "+{{count}} more files",

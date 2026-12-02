@@ -885,6 +885,11 @@
     "loadingIndicator": {
       "working": "Работаю..."
     },
+    "autoActivityGate": {
+      "title": "Автоматический запуск приостановлен",
+      "description": "Нажмите «Продолжить», чтобы возобновить.",
+      "continueButton": "Продолжить"
+    },
     "ragPreview": {
       "title": "RAG — сопоставленные файлы",
       "moreFiles": "ещё +{{count}} файл(а/ов)",
