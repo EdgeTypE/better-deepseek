@@ -1483,7 +1483,8 @@
       "tr": "Türkçe",
       "ru": "Russian",
       "zh-cn": "简体中文",
-      "fa": "فارسی"
+      "fa": "فارسی",
+      "ar": "العربية"
     },
     "apiPlayground": {
       "title": "API Playground",
