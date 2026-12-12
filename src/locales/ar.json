@@ -1,0 +1,1664 @@
+{
+  "updatedAt": "2026-12-12T00:00:00Z",
+  "messages": {
+    "configSync": {
+      "messageText": "جارٍ مزامنة إعدادات Better DeepSeek مع جهاز آخر.",
+      "exportButton": "تصدير إلى المحادثة",
+      "exportTitle": "تصدير الإعدادات إلى المحادثة",
+      "exportIntro": "يرسل نسخة احتياطية مضغوطة ككتلة مخفية داخل رسالتك التالية، ليتمكن جهاز آخر من التقاطها من المحادثة نفسها. النموذج لا يكتب هذه البيانات ولا يراها كنص. ملفات المشاريع مستثناة، فقد يبلغ حجمها ميغابايتات ومكانها التصدير إلى ملف.",
+      "passwordPlaceholderOptional": "عبارة المرور (اختيارية)",
+      "passwordOptionalHint": "بدون عبارة مرور، يستطيع أي شخص يقرأ هذه المحادثة قراءة النسخة الاحتياطية، لذا تُستثنى مفاتيح API والرموز. ومعها تُشفَّر الكتلة ويمكن نقل بيانات الاعتماد.",
+      "passwordTooShort": "استخدم {{min}} أحرف على الأقل، فعبارة المرور الأقصر لا توفر حماية.",
+      "includeSecrets": "تضمين مفاتيح API والرموز",
+      "includeSecretsHint": "ممكن فقط مع عبارة مرور. يحتاج الجهاز الآخر إلى عبارة المرور هذه لاستعادتها، ولا يمكن إعادة تعيينها.",
+      "send": "إرسال",
+      "sent": "أُرسلت النسخة الاحتياطية. افتح هذه المحادثة على الجهاز الآخر لتطبيقها.",
+      "sendFailed": "تعذّر إرسال النسخة الاحتياطية. لم يتغير شيء، حاول مرة أخرى.",
+      "tooLarge": "حجم النسخة الاحتياطية {{size}}، وهو أكبر من أن تحمله رسالة محادثة. أكبر الأجزاء: {{sections}}. استخدم التصدير إلى ملف بدلًا من ذلك.",
+      "cardTitle": "نسخة احتياطية لإعدادات Better DeepSeek",
+      "cardPlain": "غير مشفرة",
+      "cardEncrypted": "مشفرة",
+      "cardRedacted": "أُزيلت {{count}} من بيانات الاعتماد",
+      "decoding": "جارٍ القراءة…",
+      "download": "تنزيل",
+      "apply": "تطبيق…",
+      "applied": "طُبّقت",
+      "passwordHint": "هذه النسخة الاحتياطية مشفرة. أدخل عبارة المرور الخاصة بها لقراءتها.",
+      "passwordPlaceholder": "عبارة المرور",
+      "unlock": "فتح القفل",
+      "sectionsHint": "اختر ما تريد استبداله على هذا الجهاز:",
+      "backupFirst": "نزّل إعداداتي الحالية أولًا",
+      "applyWarning": "تُستبدل الأقسام المحددة ولا تُدمج. أي شيء موجود على هذا الجهاز فقط في تلك الأقسام سيُكتب فوقه.",
+      "cancel": "إلغاء",
+      "confirmApply": "تطبيق",
+      "appliedToast": "طُبّق {{count}} من الأقسام.",
+      "errorPasswordRequired": "عبارة المرور مطلوبة.",
+      "errorPasswordWrong": "عبارة المرور خاطئة.",
+      "errorChecksum": "النسخة الاحتياطية ناقصة أو معدَّلة، ولم تُطبَّق.",
+      "errorVersion": "أُنشئت هذه النسخة الاحتياطية بإصدار أحدث.",
+      "errorFormat": "تعذّرت قراءة هذه النسخة الاحتياطية."
+    },
+    "common": {
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "close": "إغلاق",
+      "back": "رجوع",
+      "export": "تصدير",
+      "import": "استيراد",
+      "refresh": "تحديث",
+      "download": "تنزيل",
+      "name": "الاسم",
+      "content": "المحتوى",
+      "description": "الوصف",
+      "none": "لا شيء",
+      "working": "جارٍ العمل..."
+    },
+    "voiceLangPrompt": {
+      "title": "اختر لغة الكلام",
+      "hint": "يستخدم الوضع المباشر والإدخال الصوتي هذه اللغة للتعرف على الكلام والردود الصوتية. يمكنك تغييرها لاحقًا من الإعدادات.",
+      "confirm": "متابعة"
+    },
+    "drawer": {
+      "title": "Better DeepSeek",
+      "close": "إغلاق",
+      "github": "GitHub",
+      "version": "v{{version}}",
+      "exportAll": "تصدير كل البيانات",
+      "importAll": "استيراد كل البيانات",
+      "exportEncrypt": "الحماية بكلمة مرور (موصى به)",
+      "enterPassword": "أدخل كلمة المرور",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "passwordTooShort": "يجب أن تتكون كلمة المرور من 4 أحرف على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "passwordWrong": "كلمة المرور غير صحيحة.",
+      "exportDone": "صُدّرت البيانات بنجاح.",
+      "exportFailed": "فشل تصدير البيانات.",
+      "exporting": "جارٍ التصدير...",
+      "importing": "جارٍ الاستيراد...",
+      "download": "تنزيل",
+      "decrypt": "فك التشفير",
+      "selectSections": "اختر الأقسام المراد استيرادها:",
+      "importBtn": "استيراد",
+      "importParseError": "تنسيق الملف غير صالح.",
+      "importDone": "استُوردت البيانات بنجاح.",
+      "importNoSections": "لا شيء للاستيراد: هذا الملف لا يحتوي على أي من الأقسام المحددة.",
+      "importFailed": "فشل استيراد البيانات.",
+      "importContextError": "حُدّثت الإضافة. أعد تحميل الصفحة وحاول مرة أخرى.",
+      "importPasswordPlaceholder": "أدخل كلمة مرور التصدير",
+      "sectionSettings": "الإعدادات",
+      "sectionPrompts": "موجّهات النظام المخصصة",
+      "sectionSkills": "مجموعة المهارات",
+      "sectionCharacters": "شخصيات لعب الأدوار",
+      "sectionMemories": "الذكريات المحفوظة",
+      "sectionProjects": "المشاريع",
+      "sectionProjectFiles": "ملفات المشاريع",
+      "sectionChatTags": "وسوم المحادثات",
+      "sectionSavedItems": "العناصر المحفوظة",
+      "sectionCssSnippets": "مقتطفات CSS",
+      "sectionMcpServers": "خوادم MCP"
+    },
+    "settings": {
+      "generalSettings": "الإعدادات العامة",
+      "systemPrompts": "موجّهات النظام",
+      "defaultPromptName": "الافتراضي (مخفي)",
+      "defaultPromptStatus": "تعليمات أساسية للقراءة فقط",
+      "customPromptStatus": "موجّه مخصص محفوظ",
+      "view": "عرض",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "addNewPrompt": "إضافة موجّه نظام جديد",
+      "addNewTitle": "إضافة موجّه جديد",
+      "viewTitle": "عرض الموجّه",
+      "editTitle": "تعديل الموجّه",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "مثال: قواعدي المخصصة",
+      "contentLabel": "المحتوى",
+      "contentPlaceholder": "تعليمات النظام هنا...",
+      "baseOnDefault": "البناء على الافتراضي",
+      "cancel": "إلغاء",
+      "savePrompt": "حفظ الموجّه",
+      "nameRequired": "الاسم والمحتوى مطلوبان.",
+      "settingsSaved": "حُفظت الإعدادات.",
+      "advancedSettings": "الإعدادات المتقدمة",
+      "subComposer": "أزرار المحرر",
+      "composerHint": "الإعدادات البعيدة تحدد القيم الافتراضية، وتبديل أي مفتاح يتجاوزها.",
+      "composerAttachMenu": "قائمة الإرفاق",
+      "composerDeepResearch": "البحث المعمّق",
+      "composerDeepCode": "Deep Code",
+      "composerAttachItems": "عناصر قائمة الإرفاق",
+      "composerResetDefault": "اتباع الإعدادات البعيدة مجددًا",
+      "composerDefaultOn": "الافتراضي البعيد: ظاهر",
+      "composerDefaultOff": "الافتراضي البعيد: مخفي",
+      "subLanguage": "اللغة والمنطقة",
+      "subChat": "المحادثة والرسائل",
+      "subProjects": "المشاريع والملفات",
+      "subInjection": "الموجّه والذاكرة",
+      "subResearch": "البحث المعمّق",
+      "subVoice": "الصوت",
+      "subIntegrations": "التكاملات",
+      "subUtilities": "أدوات مساعدة",
+      "subCSS": "CSS مخصص",
+      "projectAutoContext": "السياق التلقائي للمشروع (RAG محلي)",
+      "processGitignore": "معالجة .gitignore أثناء الرفع",
+      "autoDownloadFiles": "تنزيل مخرجات create_file تلقائيًا",
+      "disableSystemPrompt": "تعطيل موجّه النظام المخفي",
+      "disableMemory": "تعطيل حقن الذاكرة المحفوظة",
+      "injectSystemDateTime": "حقن تاريخ ووقت النظام في الرسائل",
+      "followUpSuggestions": "اقتراحات المتابعة",
+      "skipDeletionConfirmation": "تخطي تأكيد الحذف",
+      "injectionFrequency": "تكرار حقن موجّه النظام",
+      "firstMessage": "في الرسالة الأولى فقط",
+      "everyMessage": "دائمًا (كل رسالة)",
+      "everyNMessages": "كل N رسائل",
+      "injectionInterval": "فاصل الحقن (N)",
+      "injectEveryN": "حقن الموجّه كل {{n}} رسائل.",
+      "voiceMode": "الوضع الصوتي (قراءة الردود تلقائيًا)",
+      "nativeVoice": "استخدام صوت DeepSeek الأصلي",
+      "nativeVoiceHint": "يقرأ الردود بأصوات DeepSeek العصبية بدلًا من تركيب الكلام في المتصفح. ويعود إلى صوت المتصفح تلقائيًا عندما لا يتوفر الصوت الأصلي (لغة غير مدعومة، أو Firefox، أو فشل البث).",
+      "autoSubmitVoice": "الإرسال تلقائيًا بعد الكلام",
+      "speechLanguage": "لغة الكلام",
+      "voiceURI": "الصوت",
+      "voiceAuto": "تلقائي (أفضل المتاح)",
+      "voicePlay": "تشغيل مثال",
+      "voiceStop": "إيقاف",
+      "voiceListEmpty": "لا تتوفر أصوات في هذا المتصفح.",
+      "voiceListHint": "يستخدم الخيار التلقائي أفضل صوت للغة. انقر ▶ لمعاينة أي صوت، وانقر على صف لاختياره.",
+      "vadSilenceTimeout": "مهلة الصمت",
+      "liveModeShowText": "عرض الردود كنص",
+      "liveModeShowTextHint": "أثناء الوضع الصوتي المباشر، تُعرض ردود المساعد على الشاشة. كلامك أنت لا يُعرض أبدًا.",
+      "autoDownloadZip": "تنزيل ملف zip لمهام LONG_WORK تلقائيًا",
+      "preferredLang": "لغة الرد المفضلة",
+      "preferredLangPlaceholder": "مثال: العربية، الإنجليزية، لغة القراصنة",
+      "preferredLangHint": "اتركه فارغًا ليقرر النموذج.",
+      "markdownMaxDepth": "أقصى عمق لمستعرض Markdown",
+      "markdownMaxDepthHint": "حد أقصى لعمق التكرار في DOM عند إعادة بناء Markdown من رسالة. القيمة الأقل أكثر أمانًا من تجاوز سعة المكدس مع المحتوى المتداخل بعمق، والأعلى تحافظ على بنية الرسائل شديدة التداخل. الافتراضي 200.",
+      "chatSessionCap": "الحد الأقصى لقائمة جلسات المحادثة",
+      "chatSessionCapHint": "أقصى عدد من جلسات المحادثة المحفوظة في الذاكرة للشريط الجانبي. تُزال الجلسات الأقدم بعد هذا الحد (الأقدم أولًا). القيم الأقل تقلل استهلاك الذاكرة في التبويبات المفتوحة طويلًا. الافتراضي 500.",
+      "githubToken": "رمز الوصول الشخصي لـ GitHub",
+      "githubTokenPlaceholder": "ghp_...",
+      "githubTokenHelp": "أنشئ رمزًا كلاسيكيًا بصلاحية repo من إعدادات GitHub ثم Tokens.",
+      "githubTokenShow": "إظهار",
+      "githubTokenHide": "إخفاء",
+      "githubTokenClear": "مسح",
+      "tokenPriceEstimation": "تقدير تكلفة الرموز (تجريبي)",
+      "tokenPriceHint": "يعرض التكلفة التقديرية لواجهة DeepSeek API لكل رسالة ومجموع الجلسة. تُستخدم أسعار رموز الإدخال والإخراج للتقدير. الأسعار هي أسعار خارج الذروة، وخلال ساعات الذروة (01:00-04:00 و06:00-10:00 بتوقيت UTC، من الاثنين إلى الجمعة) قد تتضاعف التكلفة تقريبًا. تُجلب بيانات الأسعار ديناميكيًا مع بدائل احتياطية.",
+      "deepResearchContextGuard": "حارس سياق البحث المعمّق",
+      "contextGuardEnabled": "تفعيل حارس السياق",
+      "contextGuardEnabledHint": "يوقف البحث المعمّق المُدار قبل أن تنفد نافذة سياق المحادثة. يتتبع موجّهات الإضافة المخفية وملخصات الأدلة والاستخدام الذي يبلغ عنه الخادم.",
+      "contextGuardLimit": "حد السياق (رموز)",
+      "contextGuardLimitHint": "حجم نافذة سياق محادثة DeepSeek على الويب. الافتراضي 128,000 رمز.",
+      "contextGuardStopPercent": "حد الإيقاف (%)",
+      "contextGuardStopPercentHint": "إيقاف البحث المعمّق عندما يصل السياق التقديري إلى {{threshold}} رمز. يُحصر بين 50 و95%.",
+      "searchProviders": "مزودو البحث",
+      "searchProvidersHint": "اختر المحركات التي يستخدمها البحث التلقائي على الويب ورتّبها. أول محرك يعيد نتائج قوية هو المعتمد.",
+      "searchProviderMcpBadge": "MCP",
+      "providerMoveUp": "نقل المزود للأعلى",
+      "providerMoveDown": "نقل المزود للأسفل",
+      "searchProvider": {
+        "ddgLite": "DuckDuckGo (Lite)",
+        "ddgHtml": "DuckDuckGo (HTML)",
+        "bing": "Bing"
+      },
+      "collapseLongUserMessages": "طي رسائل المستخدم الطويلة",
+      "collapseLongUserMessagesHint": "إخفاء رسائل المستخدم الطويلة جدًا تلقائيًا خلف زر «اقرأ المزيد».",
+      "keepReasoningBlocksOpen": "إبقاء كتل التفكير مفتوحة",
+      "keepReasoningBlocksOpenHint": "يبقي كتل التفكير موسعة افتراضيًا. عند إيقافه، تُطوى الكتل تلقائيًا لتجنب بطء الواجهة أثناء التفكير الطويل.",
+      "loadAllHistoryOnSession": "تحميل السجل كاملًا عند فتح جلسة",
+      "loadAllHistoryHint": "يمرر إلى أعلى المحادثة لتشغيل التحميل الكسول في DeepSeek، ليضمن توفر كل الرسائل للتصدير وحساب التكلفة. قد يكون بطيئًا في المحادثات الطويلة. معطل افتراضيًا.",
+      "showTimestamps": "إظهار أوقات الرسائل",
+      "showTimestampsHint": "عرض الوقت الدقيق لإرسال كل رسالة أو استلامها في المحادثة.",
+      "contextMenuEnabled": "إظهار عناصر قائمة المتصفح",
+      "contextMenuEnabledHint": "يضيف «اسأل DeepSeek» و«لخّص باستخدام DeepSeek» إلى قائمة النقر بالزر الأيمن في المتصفح. أوقفه لتبقى القائمة الأصلية دون تغيير.",
+      "save": "حفظ الإعدادات",
+      "ragChunks": "أقصى عدد لمقاطع RAG المحقونة",
+      "ragChunks3": "3 مقاطع (~600 كلمة)",
+      "ragChunks5": "5 مقاطع (~1000 كلمة)",
+      "ragChunks8": "8 مقاطع (~1600 كلمة)",
+      "ragChunks10": "10 مقاطع (~2000 كلمة)",
+      "ragHint": "يجلب تلقائيًا الأجزاء ذات الصلة من ملفات مشروعك.",
+      "projectInstructions": "تعليمات المشروع",
+      "projectInstructionsPlaceholder": "تعليمات مخصصة تُضاف إلى موجّه النظام العام لهذا المشروع…",
+      "autoSaved": "حُفظ تلقائيًا",
+      "languageSettings": "إعدادات اللغة",
+      "syncLocale": "مزامنة لغة الإضافة مع المتصفح",
+      "selectLanguage": "اللغة",
+      "checkUpdates": "التحقق من تحديثات اللغة",
+      "resetFactory": "إعادة اللغات إلى إعدادات المصنع",
+      "lastChecked": "آخر تحقق: {{date}}",
+      "updateAvailable": "يتوفر تحديث للغة!",
+      "updatedSuccess": "حُدّثت ملفات اللغة بنجاح.",
+      "resetSuccess": "أُعيدت ملفات اللغة إلى إعدادات المصنع.",
+      "updateFailed": "فشل التحقق من تحديثات اللغة.",
+      "unsavedTitle": "تغييرات غير محفوظة",
+      "unsavedMessage": "لديك تغييرات في الإعدادات لم تُحفظ. هل تريد بالتأكيد تجاهلها؟",
+      "discard": "تجاهل",
+      "keepEditing": "متابعة التعديل",
+      "customCSS": "CSS مخصص",
+      "customCSSPlaceholder": "/* الصق تعديلات CSS هنا أو اختر إعدادًا جاهزًا من الأعلى */",
+      "multiPromptMode": "وضع موجّهات النظام المتعددة (متقدم)",
+      "scheduleType": "جدول الحقن",
+      "enabled": "مفعّل",
+      "cssPresets": "إعدادات جاهزة",
+      "presetNone": "لا شيء",
+      "presetReducePadding": "تقليل الحشو في المحادثة",
+      "presetWiderMessages": "رسائل أعرض",
+      "presetCompact": "واجهة مضغوطة",
+      "presetBetterCodeFont": "خط أفضل للأكواد",
+      "saveAsSnippet": "حفظ كمقتطف",
+      "manageSnippets": "إدارة مقتطفات CSS",
+      "restore": "استعادة",
+      "enterSnippetName": "أدخل اسم المقتطف:",
+      "snippetSaved": "حُفظ المقتطف!",
+      "snippetDeleted": "حُذف المقتطف",
+      "presetRestored": "أُعيد الإعداد الجاهز إلى الافتراضي",
+      "duplicateNameError": "يوجد مقتطف بهذا الاسم مسبقًا.",
+      "updateSnippet": "تحديث المقتطف",
+      "snippetUpdated": "حُدّث المقتطف!",
+      "editingSnippet": "تعديل المقتطف: {{name}}",
+      "exitEditMode": "الخروج من وضع التعديل",
+      "noSnippets": "لا توجد مقتطفات CSS بعد.",
+      "advancedSearchPlaceholder": "البحث في الإعدادات...",
+      "advancedNoResults": "لم يُعثر على إعدادات مطابقة.",
+      "disableTipBox": "تعطيل مربع النصائح",
+      "disableTipBoxHint": "يعرض نصيحة عشوائية في كل مرة تفتح فيها اللوحة.",
+      "resetSkillsOnNewChat": "إعادة تعيين المهارات عند بدء محادثة جديدة",
+      "resetSkillsOnNewChatHint": "يوقف كل المهارات النشطة تلقائيًا عند بدء محادثة جديدة.",
+      "showSelectedSkillsOnComposer": "إظهار المهارات المحددة في المحرر",
+      "showSelectedSkillsOnComposerHint": "يعرض شارة في شريط أدوات المحرر عندما تكون هناك مهارات نشطة."
+    },
+    "skillList": {
+      "title": "مجموعة المهارات",
+      "export": "تصدير",
+      "import": "استيراد",
+      "uploadLabel": "رفع مهارة (.md أو .json)",
+      "empty": "لم تُحمّل أي مهارات.",
+      "namePlaceholder": "اسم المهارة",
+      "usagePlaceholder": "الاستخدام (مثال: typescript، react)",
+      "contentPlaceholder": "شخصية المهارة/تعليماتها...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "onlyMdOrJson": "ملفات .md و.json فقط مدعومة للمهارات.",
+      "loaded": "حُمّلت المهارة: {{name}}",
+      "removed": "أُزيلت المهارة.",
+      "saved": "حُفظت المهارة.",
+      "importedCount": "استُوردت {{count}} من المهارات.",
+      "importFailed": "فشل استيراد المهارات. تنسيق الملف غير صالح.",
+      "settingsTitle": "إعدادات المهارات"
+    },
+    "findSkill": {
+      "button": "البحث عن مهارة",
+      "title": "البحث عن مهارة",
+      "subtitle": "ابحث في skills.sh واحفظ ملف SKILL.md لمهارة في مجموعة مهاراتك.",
+      "placeholder": "ابحث عن مهارات (مثال: react، pdf)",
+      "search": "بحث",
+      "searching": "جارٍ البحث…",
+      "hint": "اكتب حرفين على الأقل للبحث في skills.sh.",
+      "minChars": "أدخل حرفين على الأقل للبحث.",
+      "noResults": "لم يُعثر على مهارات.",
+      "searchFailed": "فشل البحث.",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "saved": "حُفظ",
+      "saveFailed": "تعذّر حفظ المهارة.",
+      "savedNotice": "حُفظت {{name}} في مجموعة مهاراتك.",
+      "installs": "{{count}} تثبيت",
+      "closeAria": "إغلاق البحث عن مهارة",
+      "footnote": "يُستورد ملف SKILL.md فقط دون الملفات المساندة. انقر على نتيجة لتنزيلها وحفظها."
+    },
+    "characterList": {
+      "title": "شخصيات لعب الأدوار",
+      "export": "تصدير",
+      "import": "استيراد",
+      "uploadLabel": "رفع شخصية (.md أو .json)",
+      "defaultOption": "لا شيء (المساعد)",
+      "empty": "لا توجد شخصيات محفوظة.",
+      "namePlaceholder": "اسم الشخصية",
+      "usagePlaceholder": "الاستخدام (مثال: مرح، فلسفة)",
+      "contentPlaceholder": "تعليمات الشخصية/خلفيتها...",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "onlyMdOrJson": "ملفات .md و.json فقط مدعومة للشخصيات.",
+      "loaded": "حُمّلت الشخصية: {{name}}",
+      "removed": "أُزيلت الشخصية.",
+      "saved": "حُفظت الشخصية.",
+      "importedCount": "استُوردت {{count}} من الشخصيات.",
+      "importFailed": "فشل استيراد الشخصيات. تنسيق الملف غير صالح."
+    },
+    "memoryList": {
+      "title": "الذاكرة المحفوظة",
+      "export": "تصدير",
+      "import": "استيراد",
+      "empty": "لا توجد مدخلات في الذاكرة بعد.",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "editTitle": "تعديل الذاكرة",
+      "saved": "حُفظت الذاكرة: {{key}}",
+      "importSuccess": "استُوردت الذكريات بنجاح.",
+      "importEmpty": "لم يُعثر على مدخلات ذاكرة في هذا الملف.",
+      "importFailed": "فشل الاستيراد: خطأ في تنسيق JSON.",
+      "deleted": "حُذفت الذاكرة: {{key}}",
+      "more": "+{{count}} أخرى"
+    },
+    "memoryImport": {
+      "title": "استيراد الذاكرة من ذكاء اصطناعي آخر",
+      "step1Title": "1. انسخ الموجّه والصقه في ذكاء اصطناعي آخر",
+      "copyPrompt": "نسخ",
+      "copied": "نُسخ!",
+      "step2Title": "2. الصق رد الذكاء الاصطناعي أدناه",
+      "placeholder": "الصق رد الذكاء الاصطناعي هنا...",
+      "importButton": "استيراد وبدء جلسة الخبير",
+      "importError": "الصق رد الذكاء الاصطناعي أولًا."
+    },
+    "projectsManager": {
+      "noFilesPicked": "لم يُرفق شيء، فالملفات المحددة غير مدعومة أو كبيرة جدًا (أكثر من 2 ميغابايت) أو ثنائية.",
+      "someFilesSkipped": "تعذّر إرفاق {{skipped}} من أصل {{total}} من الملفات المحددة (غير مدعومة أو كبيرة جدًا أو ثنائية).",
+      "folderNoTextFiles": "لم يُعثر على ملفات نصية مدعومة في المجلد المحدد.",
+      "pickTimeout": "لم يُرجع منتقي الملفات أي نتيجة. حاول مرة أخرى.",
+      "back": "رجوع",
+      "title": "المشاريع",
+      "manage": "إدارة المشاريع",
+      "newProject": "+ مشروع جديد",
+      "nameRequired": "اسم المشروع (مطلوب)",
+      "descriptionOptional": "الوصف (اختياري)",
+      "cancel": "إلغاء",
+      "create": "إنشاء",
+      "empty": "لا توجد مشاريع بعد.",
+      "nameLabel": "الاسم",
+      "descriptionLabel": "الوصف",
+      "optional": "اختياري",
+      "customInstructions": "تعليمات مخصصة",
+      "instructionsPlaceholder": "تعليمات تُضاف إلى موجّه النظام العام عندما يكون هذا المشروع نشطًا...",
+      "autoSaved": "حُفظ تلقائيًا",
+      "files": "الملفات",
+      "exportAll": "تصدير الكل",
+      "noFiles": "لم تُضف ملفات بعد.",
+      "export": "تصدير",
+      "delete": "حذف",
+      "uploadFile": "+ رفع ملف",
+      "uploadFolder": "+ رفع مجلد",
+      "fileHint": "ملفات نصية فقط. الحد الأقصى 500 كيلوبايت لكل ملف.",
+      "localDirectory": "مجلد محلي",
+      "permissionLost": "(فُقد الإذن، أعد الربط)",
+      "refresh": "تحديث",
+      "unlink": "إلغاء الربط",
+      "linkDirectory": "+ ربط مجلد محلي",
+      "selectingDir": "جارٍ اختيار المجلد...",
+      "dirHint": "تُقرأ الملفات مباشرة من نظام ملفاتك (دون نسخها). للمتصفحات المبنية على Chromium فقط.",
+      "deleteProject": "حذف المشروع",
+      "nameIsRequired": "الاسم مطلوب.",
+      "filePickFailed": "فشل اختيار الملف.",
+      "fileTooLarge": "«{{name}}» كبير جدًا ({{size}} كيلوبايت)",
+      "fileUnreadable": "تعذّرت قراءة «{{name}}»",
+      "fileEmpty": "«{{name}}» فارغ",
+      "storageError": "خطأ في التخزين: {{msg}}",
+      "folderPickFailed": "فشل اختيار المجلد.",
+      "folderRequiresNewer": "رفع المجلدات يتطلب إصدارًا أحدث من التطبيق.",
+      "folderUploadFailed": "فشل رفع المجلد: {{msg}}",
+      "filesUploaded": "رُفع {{count}} من الملفات، وتُخطّي {{skipped}} (كبيرة جدًا أو غير مقروءة أو ليست نصية).",
+      "linkFailed": "فشل ربط المجلد.",
+      "refreshFailed": "فشل تحديث المجلد.",
+      "downloadAll": "تنزيل كل الملفات كملف نصي واحد مدمج",
+      "downloadFile": "تنزيل {{name}}",
+      "removeFile": "إزالة {{name}} من هذا المشروع",
+      "deleteConfirm": "حذف «{{name}}»؟ سيؤدي هذا أيضًا إلى إزالة {{count}} من ملفاته.",
+      "filesUploadedShort": "رُفع {{count}} من الملفات، وتُخطّي {{skipped}} (كبيرة جدًا أو فارغة)."
+    },
+    "projectsCard": {
+      "title": "المشاريع",
+      "manage": "إدارة",
+      "description": "اختيار المشروع والملفات متاح أسفل حقل إدخال المحادثة."
+    },
+    "selectionOverlay": {
+      "selected": "محدد",
+      "deselectAll": "إلغاء تحديد الكل",
+      "selectAll": "تحديد الكل",
+      "markdown": "Markdown (.md)",
+      "pdf": "مستند PDF",
+      "html": "HTML تفاعلي",
+      "image": "لقطة شاشة طويلة",
+      "cancel": "إلغاء",
+      "exportHint": "حدد الرسائل التي تريد تصديرها أولًا."
+    },
+    "quoteContext": {
+      "addContext": "إضافة سياق",
+      "added": "أُضيف كسياق",
+      "hint": "مرفق برسالتك التالية",
+      "remove": "إزالة السياق",
+      "expand": "عرض المقتطف كاملًا",
+      "collapse": "طي المقتطف"
+    },
+    "questionPanel": {
+      "of": "{{current}} من {{total}}",
+      "dismiss": "إغلاق",
+      "collapse": "طي",
+      "expand": "توسيع",
+      "somethingElse": "شيء آخر...",
+      "typeAnswer": "اكتب إجابتك هنا...",
+      "keyboardNav": "↑↓ للتنقل",
+      "keyboardSelect": "Enter للاختيار",
+      "keyboardClose": "Esc للإغلاق",
+      "sendAnswers": "إرسال الإجابات",
+      "skip": "تخطي",
+      "next": "التالي",
+      "other": "أخرى",
+      "noOptionSkipped": "*(لم يُحدد خيار / تُخطّي)*",
+      "noAnswerSkipped": "*(لم تُقدَّم إجابة / تُخطّي)*",
+      "answersHeader": "إليك الإجابات عن أسئلتك التوضيحية:\n\n",
+      "noInputField": "تعذّر العثور على حقل الإدخال في DeepSeek."
+    },
+    "statusBanner": {
+      "title": "DeepSeek: {{status}}",
+      "message": "المشكلة ليست من جهتك، بل من جهة DeepSeek. قد تواجه الخوادم مشكلات بسبب الضغط العالي أو الصيانة.",
+      "maintenanceMessage": "يجري DeepSeek صيانة مجدولة. قد تكون بعض الميزات غير متاحة مؤقتًا."
+    },
+    "announcementBanner": {
+      "dismiss": "إغلاق",
+      "viewPast": "الإعلانات السابقة",
+      "pastTitle": "الإعلانات السابقة",
+      "closePast": "إغلاق الإعلانات السابقة",
+      "noPast": "لا توجد إعلانات سابقة."
+    },
+    "attachMenu": {
+      "noFilesPicked": "لم يُرفق شيء، فقد تُخطّيت الملفات المحددة (كبيرة جدًا أو غير مقروءة أو غير مدعومة هنا).",
+      "someFilesSkipped": "تعذّر إرفاق {{skipped}} من أصل {{total}} من الملفات المحددة (كبيرة جدًا أو غير مقروءة أو غير مدعومة هنا).",
+      "folderNoTextFiles": "لم يُعثر على ملفات نصية مدعومة في المجلد المحدد.",
+      "pickTimeout": "لم يُرجع منتقي الملفات أي نتيجة. حاول مرة أخرى.",
+      "imagesRequireVision": "لا يمكن إرفاق الصور إلا في وضع الرؤية.",
+      "expertModeWarning": "بسبب قيود منصة DeepSeek، قد لا تعمل هذه الأدوات بشكل صحيح في وضع الخبير.",
+      "buttonTitle": "رفع متقدم",
+      "attachProject": "إرفاق مشروع",
+      "voicePrompt": "موجّه صوتي",
+      "stopRecording": "إيقاف التسجيل",
+      "uploadFile": "رفع ملف",
+      "uploadFolder": "رفع مجلد",
+      "githubRepo": "مستودع GitHub",
+      "githubAuthLabel": "وصول موثَّق إلى GitHub",
+      "fetchWebPage": "جلب صفحة ويب",
+      "other": "أخرى",
+      "forgeGitLab": "مستودع GitLab",
+      "forgeCodeberg": "مستودع Codeberg",
+      "forgeHuggingFace": "مستودع HuggingFace",
+      "gitlabPlaceholder": "https://gitlab.com/namespace/project أو namespace/project",
+      "codebergPlaceholder": "https://codeberg.org/owner/repo أو owner/repo",
+      "huggingfacePlaceholder": "https://huggingface.co/owner/model أو owner/model",
+      "invalidGitlabUrl": "رابط GitLab غير صالح. استخدم: {{url}} أو namespace/project",
+      "invalidCodebergUrl": "رابط Codeberg غير صالح. استخدم: {{url}} أو owner/repo",
+      "invalidHuggingfaceUrl": "رابط HuggingFace غير صالح. استخدم: {{url}} أو owner/model",
+      "githubImportTitle": "استيراد مستودع GitHub",
+      "authenticated": "موثَّق",
+      "githubPlaceholder": "https://github.com/owner/repo أو owner/repo",
+      "includeCommits": "تضمين سجل الإيداعات",
+      "commitsLabel": "عدد الإيداعات:",
+      "close": "إغلاق",
+      "fetch": "جلب",
+      "fetching": "جارٍ الجلب...",
+      "projectLabel": "المشروع",
+      "noProject": "لا شيء",
+      "projectHint": "تُطبَّق تعليمات المشروع المحدد على الرسالة الأولى فقط.",
+      "deselectAll": "إلغاء تحديد الكل",
+      "selectAll": "تحديد الكل",
+      "file": "ملف",
+      "files": "ملفات",
+      "attach": "إرفاق ({{count}})",
+      "noFiles": "لا توجد ملفات، أضفها من إدارة المشاريع",
+      "noProjectSelected": "لم يُحدد مشروع",
+      "webImportTitle": "جلب صفحة ويب",
+      "webPlaceholder": "https://example.com/article",
+      "noSpeechRecognition": "المتصفح لا يدعم التعرف على الكلام.",
+      "voiceError": "خطأ صوتي: {{msg}}",
+      "noInputField": "تعذّر العثور على حقل الإدخال.",
+      "filePickFailed": "فشل اختيار الملف.",
+      "folderPickFailed": "فشل اختيار المجلد.",
+      "folderRequiresNewer": "رفع المجلدات يتطلب إصدارًا أحدث من التطبيق.",
+      "folderUploadFailed": "فشل رفع المجلد: {{msg}}",
+      "invalidGithubUrl": "رابط غير صالح. استخدم: https://github.com/owner/repo أو owner/repo",
+      "commitsFailed": "فشل جلب سجل الإيداعات: {{msg}}",
+      "repoFailed": "فشل جلب المستودع: {{msg}}",
+      "invalidWebUrl": "أدخل رابطًا صالحًا (يتضمن http/https).",
+      "webFetchFailed": "تعذّر جلب محتوى الصفحة: {{msg}}",
+      "liveMode": "الوضع الصوتي المباشر"
+    },
+    "liveMode": {
+      "title": "Better DeepSeek مباشر",
+      "tagline": "تحدث بشكل طبيعي، وتوقف لتُرسل، وتكلم مجددًا لتقاطع.",
+      "listening": "جارٍ الاستماع...",
+      "thinking": "جارٍ التفكير...",
+      "speaking": "جارٍ التحدث...",
+      "ready": "جاهز للمحادثة",
+      "muted": "الميكروفون مكتوم",
+      "unmute": "إلغاء كتم الميكروفون",
+      "mute": "كتم الميكروفون",
+      "stop": "مقاطعة",
+      "exit": "إنهاء الجلسة المباشرة",
+      "hint": "Esc للإنهاء · المسافة للكتم أو المقاطعة",
+      "assistant": "المساعد",
+      "starting": "جارٍ تشغيل الميكروفون...",
+      "connecting": "جارٍ تشغيل الميكروفون...",
+      "notSupported": "التعرف على الكلام غير مدعوم في هذا المتصفح.",
+      "notSupportedDetail": "يحتاج الوضع الصوتي المباشر إلى Web Speech API. جرّب Chrome أو Edge، أو افتح Better DeepSeek في تطبيق Android.",
+      "unsupportedBrowser": "متصفح غير مدعوم",
+      "androidCaveat": "قد لا يعمل الوضع المباشر بشكل موثوق على Android بسبب بعض القيود التقنية."
+    },
+    "codeRunner": {
+      "pythonRunner": "مشغّل Python",
+      "tsRunner": "مشغّل TypeScript",
+      "jsRunner": "مشغّل JavaScript",
+      "luaRunner": "مشغّل Lua",
+      "rubyRunner": "مشغّل Ruby",
+      "download": "تنزيل",
+      "copyCode": "نسخ الكود",
+      "copied": "نُسخ!",
+      "placeholder": "أدخل الكود هنا...",
+      "running": "جارٍ التشغيل...",
+      "runPython": "▶ تشغيل Python",
+      "runTs": "▶ تشغيل TS",
+      "runJs": "▶ تشغيل JS",
+      "runLua": "▶ تشغيل Lua",
+      "runRuby": "▶ تشغيل Ruby",
+      "consoleOutput": "مخرجات وحدة التحكم",
+      "clear": "مسح",
+      "noOutput": "(انتهى التنفيذ دون مخرجات)",
+      "loadingPyodide": "جارٍ تحميل بيئة Pyodide...",
+      "finished": "انتهى.",
+      "executionError": "خطأ في التنفيذ.",
+      "pythonStatus": "Python 3.x (WASM)",
+      "tsStatus": "TypeScript (Babel)",
+      "jsStatus": "JavaScript (V8)",
+      "luaStatus": "Lua (Fengari)",
+      "rubyStatus": "Ruby (Opal)"
+    },
+    "autoCodeResult": {
+      "success": "نجح التنفيذ",
+      "rejected": "رُفض الطلب",
+      "failed": "فشل التنفيذ",
+      "completed": "اكتمل تنفيذ كود {{lang}} بنجاح",
+      "wasRejected": "رُفض تنفيذ كود {{lang}}",
+      "execFailed": "فشل تنفيذ كود {{lang}}",
+      "hideOutput": "إخفاء المخرجات ▴",
+      "showOutput": "إظهار المخرجات ▾"
+    },
+    "searchResult": {
+      "resultsFor": "نتائج البحث: {{query}}",
+      "resultCount": "عُثر على {{count}} من النتائج",
+      "via": "عبر {{provider}}",
+      "lowConfidence": "نتائج منخفضة الموثوقية، تحقق منها قبل الاستشهاد بها"
+    },
+    "fileReadResult": {
+      "success": "قُرئ الملف بنجاح",
+      "error": "فشلت قراءة الملف",
+      "linesRead": "قُرئ {{count}} من الأسطر",
+      "showContent": "إظهار محتوى الملف",
+      "hideContent": "إخفاء محتوى الملف",
+      "copyCode": "نسخ",
+      "copied": "نُسخ!"
+    },
+    "directorySearchResult": {
+      "resultsFor": "البحث في قاعدة الكود: «{{query}}»",
+      "matchCount": "عُثر على {{count}} من التطابقات في الكود",
+      "noMatches": "لم يُعثر على كود مطابق.",
+      "copySnippet": "نسخ",
+      "copied": "نُسخ!"
+    },
+    "directoryListResult": {
+      "title": "المجلد: {{path}}",
+      "entryCount": "{{count}} من العناصر",
+      "folder": "مجلد",
+      "file": "ملف",
+      "empty": "هذا المجلد فارغ."
+    },
+    "autoCodeRunner": {
+      "aiWantsToRun": "يريد الذكاء الاصطناعي تشغيل كود {{lang}}",
+      "safeSandbox": "سيُنفَّذ هذا في بيئة معزولة آمنة.",
+      "runCode": "▶ تشغيل الكود",
+      "copyCode": "نسخ",
+      "copied": "نُسخ!",
+      "reject": "✕ رفض",
+      "running": "جارٍ التشغيل...",
+      "finished": "انتهى",
+      "runAgain": "التشغيل مجددًا",
+      "error": "خطأ",
+      "retry": "إعادة المحاولة",
+      "rejected": "مرفوض",
+      "actuallyRun": "بل شغّله",
+      "hideCode": "إخفاء الكود ▴",
+      "showCode": "إظهار الكود ▾",
+      "consoleOutput": "مخرجات وحدة التحكم"
+    },
+    "toolCard": {
+      "pythonRunner": "مشغّل Python"
+    },
+    "imageCard": {
+      "searching": "جارٍ البحث...",
+      "close": "إغلاق",
+      "notFound": "لم يُعثر على الصورة"
+    },
+    "todoCard": {
+      "title": "قائمة المهام",
+      "copy": "نسخ Markdown",
+      "copied": "نُسخ!",
+      "download": "تنزيل"
+    },
+    "harnessTaskCard": {
+      "title": "مهمة DeepSeek Harness",
+      "pluginTag": "إضافة الجسر v{{version}} (SSE تلقائي)",
+      "statusReady": "جاهز",
+      "statusConnecting": "جارٍ الاتصال...",
+      "statusRunning": "جارٍ التشغيل...",
+      "statusFinishing": "جارٍ التجميع...",
+      "statusCompleted": "اكتمل",
+      "statusFallback": "الوضع اليدوي",
+      "statusCancelled": "أُلغي",
+      "statusError": "فشل",
+      "cwdLabel": "المسار المطلق لقاعدة الكود (CWD):",
+      "cwdPlaceholder": "مثال: A:/Users/Edige/GitHub/asistan",
+      "taskLabel": "وصف المهمة والخطة:",
+      "taskDefault": "تنفيذ المهمة",
+      "fallbackTitle": "تنفيذ Harness يدويًا (إضافة الجسر غير مثبتة)",
+      "fallbackDesc": "نُسخ نص المهمة إلى الحافظة! الصقه في تبويب Harness واضغط Enter.",
+      "copyPrompt": "النسخ مجددًا",
+      "openHarness": "فتح Harness",
+      "fallbackHint": "للوضع التلقائي بالكامل، ثبّت إضافة الجسر من الطرفية:",
+      "pluginRepoButton": "مستودع إضافة الجسر (GitHub)",
+      "liveHeader": "بث التنفيذ المباشر ({{count}} من الأحداث)",
+      "liveAssistantLabel": "مخرجات المساعد المباشرة:",
+      "logSessionCreated": "أُنشئت الجلسة {{sid}} على Harness.",
+      "logToolCall": "[{{time}}] تشغيل الأداة: {{tool}}",
+      "logToolResult": "[{{time}}] انتهت الأداة: {{tool}}",
+      "logCompiling": "[{{time}}] جارٍ تجميع النتائج...",
+      "logComplete": "[{{time}}] اكتملت الجولة. التقرير في الانتظار لموجّه الذكاء الاصطناعي التالي.",
+      "logCancelled": "ألغى المستخدم المهمة.",
+      "reportTitle": "التقرير النهائي للمهمة",
+      "reportCopy": "نسخ",
+      "reportInsert": "إدراج في المحادثة",
+      "autoInjectNotice": "سيُضاف هذا التقرير النهائي تلقائيًا إلى رسالتك التالية داخل كتلة <code>&lt;BetterDeepSeek&gt;</code>.",
+      "copyFeedback": "نُسخ التقرير إلى الحافظة!",
+      "copyPromptFeedback": "نُسخ الموجّه إلى الحافظة!",
+      "copyFailed": "فشل النسخ.",
+      "insertFeedback": "أُدرج في المحادثة!",
+      "insertFallback": "نُسخ إلى الحافظة (لم يُعثر على حقل إدخال المحادثة)",
+      "debugToggleShow": "إظهار سجل الأخطاء المفصل",
+      "debugToggleHide": "إخفاء تفاصيل التصحيح",
+      "debugUrl": "الرابط:",
+      "debugError": "الخطأ:",
+      "cancelBtn": "إيقاف / إلغاء",
+      "runExecuting": "جارٍ التنفيذ على Harness...",
+      "runAgain": "التشغيل مجددًا",
+      "runFallback": "التشغيل مجددًا",
+      "runDefault": "التشغيل في DeepSeek Harness",
+      "executeFailed": "فشل تنفيذ الجلسة على Harness."
+    },
+    "deepCodeModal": {
+      "title": "DeepCode وHarness",
+      "subtitle": "اربط قاعدة كود محلية لتمكين DeepSeek من فحص الملفات والبحث في الكود وتنفيذ مهام Harness تلقائيًا.",
+      "activeCodebase": "قاعدة الكود النشطة",
+      "filesIndexed": "فُهرس {{count}} من الملفات",
+      "linkFolder": "ربط مجلد محلي...",
+      "addNewDirectory": "إضافة مجلد جديد",
+      "pickFolder": "اختيار مجلد",
+      "indexing": "جارٍ فهرسة الملفات...",
+      "manualPathLabel": "مسار النظام المطلق (لـ CWD في Harness):",
+      "manualPathPlaceholder": "مثال: A:/Users/Edige/GitHub/asistan",
+      "manualPathHint": "بسبب قواعد أمان متصفح الويب، عليك إدخال المسار مرة أخرى.",
+      "savePath": "حفظ المسار",
+      "pathSaved": "حُفظ المسار المطلق. سيُستخدم كـ CWD في Harness.",
+      "pathMismatch": "المسار المُدخل لا يطابق المجلد المحدد «{{name}}». تحقق من اسم آخر مجلد.",
+      "recentTitle": "قواعد الكود الأخيرة",
+      "emptyRecent": "لا توجد مجلدات حديثة. انقر بالأعلى لربط مجلد محلي.",
+      "removeHistory": "إزالة من السجل",
+      "done": "تم",
+      "closeAria": "إغلاق",
+      "linkedFeedback": "رُبط «{{name}}» (فُهرس {{count}} من الملفات)",
+      "selectFailed": "فشل اختيار المجلد.",
+      "fsApiUnsupported": "واجهة File System Access API غير مدعومة في سياق هذا المتصفح.",
+      "switchedFeedback": "تم التبديل إلى «{{name}}»",
+      "recentNeedsPicker": "لا يملك «{{name}}» وصولًا مرتبطًا إلى الملفات. اختره من منتقي المجلدات لتمكين قراءة الملفات.",
+      "cancel": "إلغاء"
+    },
+    "deepCodeOnboarding": {
+      "title": "مرحبًا بك في DeepCode",
+      "harnessIntro": "يعمل DeepCode جنبًا إلى جنب مع <strong>DeepSeek Harness</strong> الرسمي. يجب أن يكون <strong>DeepSeek Harness</strong> مثبتًا على جهازك لتعمل هذه الميزة.",
+      "harnessLink": "نزّل DeepSeek Harness من GitHub",
+      "pluginLink": "احصل على إضافة Better DeepSeek Bridge (GitHub)",
+      "pluginInfo": "لربط Better DeepSeek مع DeepSeek Harness يلزم تثبيت <strong>إضافة</strong>. إذا كانت الإضافة مثبتة، يحدث كل شيء تلقائيًا بالكامل. وإن لم تكن مثبتة، فستحتاج إلى تنفيذ خطوات يدوية.",
+      "gotIt": "فهمت",
+      "closeAria": "إغلاق"
+    },
+    "deepCodeToggle": {
+      "label": "DeepCode",
+      "labelActive": "DeepCode: نشط",
+      "labelWithDir": "DeepCode: {{dir}}",
+      "ariaLabel": "DeepCode: قاعدة كود محلية وHarness",
+      "titleActive": "DeepCode نشط: {{path}}",
+      "titleDefault": "DeepCode: قاعدة كود محلية ومساحة عمل Harness",
+      "panelTitle": "DeepCode",
+      "closeAria": "إغلاق",
+      "integrationTitle": "تكامل قاعدة الكود وHarness",
+      "integrationDesc": "حقن سياق قاعدة الكود وتمكين مهام DeepSeek Harness المحلية.",
+      "enableToggle": "تفعيل DeepCode",
+      "disableToggle": "تعطيل DeepCode",
+      "recentTitle": "قواعد الكود الأخيرة",
+      "removeHistory": "إزالة من السجل",
+      "emptyRecents": "لا توجد قواعد كود حديثة بعد. اربط مجلدًا محليًا للبدء.",
+      "statusEnhanced": "جسر Harness متصل (SSE تلقائي)",
+      "statusFallback": "وضع Harness البديل"
+    },
+    "downloadCard": {
+      "download": "تنزيل",
+      "copyCode": "نسخ",
+      "copied": "نُسخ!",
+      "viewFiles": "عرض الملفات",
+      "hideFiles": "إخفاء الملفات",
+      "showCode": "إظهار الكود",
+      "hideCode": "إخفاء الكود"
+    },
+    "pptxCard": {
+      "title": "عرض تقديمي PowerPoint",
+      "download": "تنزيل",
+      "working": "جارٍ العمل...",
+      "showScript": "إظهار السكربت المُنشأ",
+      "hideScript": "إخفاء السكربت المُنشأ",
+      "preparing": "جارٍ تجهيز البيئة المعزولة...",
+      "downloading": "جارٍ التنزيل...",
+      "success": "تم بنجاح!",
+      "error": "خطأ: {{msg}}",
+      "generating": "جارٍ إنشاء PPTX...",
+      "bridgeError": "خطأ في الجسر",
+      "browserUnsupported": "متصفحك غير مدعوم",
+      "browserUnsupportedDesc": "نعمل على دعم متصفحك. إن أردت المساعدة، فاطّلع على صفحتنا في GitHub."
+    },
+    "excelCard": {
+      "title": "جدول بيانات Excel",
+      "download": "تنزيل",
+      "working": "جارٍ العمل...",
+      "showScript": "إظهار السكربت المُنشأ",
+      "hideScript": "إخفاء السكربت المُنشأ",
+      "preparing": "جارٍ تجهيز البيئة المعزولة...",
+      "downloading": "جارٍ التنزيل...",
+      "success": "تم بنجاح!",
+      "error": "خطأ: {{msg}}",
+      "generating": "جارٍ إنشاء ملف Excel...",
+      "bridgeError": "خطأ في الجسر",
+      "browserUnsupported": "متصفحك غير مدعوم",
+      "browserUnsupportedDesc": "نعمل على دعم متصفحك. إن أردت المساعدة، فاطّلع على صفحتنا في GitHub."
+    },
+    "docxCard": {
+      "title": "مستند Word",
+      "download": "تنزيل",
+      "working": "جارٍ العمل...",
+      "showScript": "إظهار السكربت المُنشأ",
+      "hideScript": "إخفاء السكربت المُنشأ",
+      "preparing": "جارٍ تجهيز البيئة المعزولة...",
+      "downloading": "جارٍ التنزيل...",
+      "success": "تم بنجاح!",
+      "error": "خطأ: {{msg}}",
+      "generating": "جارٍ إنشاء مستند Word...",
+      "bridgeError": "خطأ في الجسر",
+      "browserUnsupported": "متصفحك غير مدعوم",
+      "browserUnsupportedDesc": "نعمل على دعم متصفحك. إن أردت المساعدة، فاطّلع على صفحتنا في GitHub."
+    },
+    "visualizerCard": {
+      "title": "المُصوِّر",
+      "subtitle": "محاكاة تفاعلية",
+      "openInPanel": "فتح في اللوحة",
+      "reportIssue": "الإبلاغ عن مشكلة",
+      "runtimeError": "خطأ أثناء التشغيل",
+      "reportErrorTooltip": "اكتُشف خطأ أثناء التشغيل. انقر لإرسال الخطأ إلى الذكاء الاصطناعي وإعادة الإنشاء.",
+      "reportWarningTooltip": "الإبلاغ عن مشكلة في المُصوِّر",
+      "runtimeErrorTitle": "خطأ تشغيل في المُصوِّر",
+      "feedbackTitle": "ملاحظات على المُصوِّر",
+      "sentToAi": "أُرسل إلى الذكاء الاصطناعي لإعادة الإنشاء",
+      "optionBuggy": "يبدو غير صحيح / سلوك به أخطاء",
+      "optionBlank": "لا يظهر شيء / فارغ",
+      "optionOther": "أخرى (صِف المشكلة)",
+      "otherPlaceholder": "اشرح ما الناقص أو غير الصحيح...",
+      "otherEmptyFallback": "غير محدد",
+      "sendAndRegenerate": "الإبلاغ وإعادة الإنشاء",
+      "sendFailed": "فشل الإرسال. حاول مرة أخرى.",
+      "cancel": "إلغاء"
+    },
+    "chartCard": {
+      "defaultTitle": "مخطط تفاعلي",
+      "defaultSubtitle": "تصوير Vega-Lite",
+      "downloadPng": "تنزيل كـ PNG",
+      "downloadSvg": "تنزيل كـ SVG",
+      "downloadJson": "تنزيل المواصفات (JSON)",
+      "viewCode": "عرض المواصفات",
+      "hideCode": "إخفاء المواصفات",
+      "copySpec": "نسخ المواصفات",
+      "copied": "نُسخ!",
+      "renderError": "تعذّر عرض المخطط",
+      "expand": "توسيع المخطط",
+      "collapse": "طي المخطط"
+    },
+    "midiCard": {
+      "defaultTitle": "مقطوعة MIDI",
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت",
+      "seek": "الخط الزمني، انقر أو استخدم مفاتيح الأسهم للتنقل",
+      "loop": "تكرار",
+      "volume": "مستوى الصوت",
+      "mute": "كتم الصوت",
+      "unmute": "إلغاء كتم الصوت",
+      "downloadMidi": "تنزيل ملف .mid",
+      "viewNotation": "عرض التدوين",
+      "hideNotation": "إخفاء التدوين",
+      "notationLabel": "تدوين النوتات",
+      "copyNotation": "نسخ",
+      "copied": "نُسخ!",
+      "trackOne": "{{count}} مسار",
+      "trackMany": "{{count}} مسارات",
+      "noteOne": "{{count}} نوتة",
+      "noteMany": "{{count}} نوتات",
+      "untitledTrack": "المسار {{index}}",
+      "renderError": "تعذّرت قراءة هذه المدوّنة الموسيقية",
+      "emptyHint": "لم يُعثر على نوتات. المتوقع أسطر مثل «tempo: 120» أو «track Melody instrument=piano» أو «C4/4 E4/4 G4/2».",
+      "lineError": "السطر {{line}}: {{message}}",
+      "audioUnavailable": "تشغيل الصوت غير متاح هنا، لكن ما زال بإمكانك تنزيل ملف .mid."
+    },
+    "previewPanel": {
+      "close": "إغلاق",
+      "download": "تنزيل ملف .html"
+    },
+    "htmlPreview": {
+      "title": "معاينة HTML",
+      "subtitle": "مخرجات تفاعلية",
+      "downloadHtml": "تنزيل ملف .html"
+    },
+    "pptxGenerator": {
+      "title": "مولّد PowerPoint",
+      "subtitle": "محرك PptxGenJS",
+      "heading": "عرض تقديمي PowerPoint",
+      "download": "تنزيل",
+      "showScript": "إظهار السكربت المُنشأ",
+      "hideScript": "إخفاء السكربت",
+      "processing": "جارٍ المعالجة...",
+      "done": "تم!",
+      "error": "خطأ"
+    },
+    "loadingIndicator": {
+      "working": "جارٍ العمل..."
+    },
+    "autoActivityGate": {
+      "title": "توقف التشغيل التلقائي مؤقتًا",
+      "description": "انقر «متابعة» للاستئناف.",
+      "continueButton": "متابعة"
+    },
+    "ragPreview": {
+      "title": "الملفات المطابقة في RAG",
+      "moreFiles": "+{{count}} ملفات أخرى",
+      "showAll": "+{{count}} أخرى",
+      "lines": "الأسطر {{start}}–{{end}}"
+    },
+    "mcp": {
+      "detailShow": "▸ إظهار التفاصيل",
+      "detailHide": "▾ إخفاء التفاصيل",
+      "inlineMaxChars": "أقصى عدد أحرف للمحتوى المضمّن",
+      "inlineMaxCharsHint": "أقصى عدد أحرف لقائمة أدوات MCP ونتائج الأدوات المرسلة ضمن الرسالة. إذا تجاوزت قائمة الأدوات هذا الحد، تُحذف الأدوات الزائدة مع تحذير بعددها. وإذا رُفضت نتيجة، تُجرَّب بدائل أقصر ونص خالص.",
+      "transportNote": "ملاحظة: لا يُدعم إلا نقل HTTP/Streamable HTTP.",
+      "sectionTitle": "خوادم MCP",
+      "description": "أضف خوادم MCP (بروتوكول سياق النموذج) بعيدة. يستطيع الذكاء الاصطناعي اكتشاف أدوات هذه الخوادم واستدعاءها.",
+      "test": "اختبار",
+      "testLoading": "...",
+      "edit": "تعديل",
+      "addServer": "إضافة خادم MCP",
+      "addModalTitle": "إضافة خادم MCP",
+      "editModalTitle": "تعديل خادم MCP",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "خادم MCP الخاص بي",
+      "serverUrlLabel": "رابط الخادم",
+      "serverUrlPlaceholder": "https://example.com/mcp",
+      "apiKeyLabel": "مفتاح API (اختياري)",
+      "apiKeyPlaceholder": "sk-...",
+      "enabledLabel": "مفعّل",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "deleteConfirm": "حذف خادم MCP «{{name}}»؟",
+      "testFailed": "فشل اختبار MCP: {{message}}",
+      "toolsCount": "{{count}} أداة",
+      "connected": "متصل: عُثر على {{count}} أداة",
+      "searchToolLabel": "استخدام كمزود بحث",
+      "searchToolHint": "اختر أداة على هذا الخادم لاستخدامها كمحرك بحث على الويب. بعد اختيارها، فعّلها من البحث المعمّق ← مزودو البحث ورتّبها مثل أي محرك آخر.",
+      "searchToolNone": "ليس مزود بحث",
+      "searchToolNoTools": "اجلب قائمة الأدوات أولًا لاختيار أداة بحث.",
+      "fetchTools": "جلب الأدوات",
+      "fetchToolsFailed": "فشل جلب الأدوات: {{message}}",
+      "queryArgLabel": "اسم وسيط الاستعلام",
+      "countArgLabel": "وسيط عدد النتائج (اختياري)",
+      "invalidUrl": "يُسمح فقط بروابط HTTPS العامة. يُحظر localhost وHTTP العادي وعناوين الشبكات الخاصة.",
+      "httpsNotice": "يُسمح فقط بنقاط نهاية HTTPS عامة وآمنة (بدون localhost أو عناوين IP خاصة)."
+    },
+    "expandToggle": {
+      "expand": "توسيع",
+      "collapse": "طي",
+      "expandTitle": "توسيع مربع الموجّه",
+      "collapseTitle": "طي مربع الموجّه",
+      "showMore": "عرض المزيد",
+      "showLess": "عرض أقل"
+    },
+    "messageOverlay": {
+      "questionsAsked": "طُرحت أسئلة توضيحية.",
+      "questionsSubtitle": "قدّم إجاباتك في لوحة التفاعل أدناه.",
+      "characterCreated": "أُنشئت الشخصية.",
+      "characterActive": "الشخصية النشطة: <strong>{{name}}</strong>",
+      "skillCreated": "أُنشئت المهارة.",
+      "skillActive": "المهارة النشطة: <strong>{{name}}</strong>",
+      "webFetchRequested": "جارٍ جلب صفحة الويب",
+      "promptModuleLoading": "جارٍ تحميل المرجع: {{name}}...",
+      "githubFetchRequested": "جارٍ جلب مستودع GitHub",
+      "searchRequested": "جارٍ البحث في {{provider}}...",
+      "fileReadRequested": "جارٍ قراءة ملف من قاعدة الكود...",
+      "directorySearchRequested": "جارٍ البحث في قاعدة الكود...",
+      "directoryListRequested": "جارٍ عرض محتويات المجلد...",
+      "memoryStored": "حُفظت الذاكرة ({{count}}).",
+      "downloadMd": "تنزيل كملف .md"
+    },
+    "sidebarMenu": {
+      "tags": "الوسوم (BDS)",
+      "exportChat": "تصدير المحادثة (BDS)",
+      "getBdsApp": "احصل على تطبيق BDS",
+      "whatsNew": "ما الجديد؟"
+    },
+    "savedItems": {
+      "title": "العناصر المحفوظة",
+      "bookmarks": "الإشارات المرجعية",
+      "snippets": "المقتطفات",
+      "newSnippet": "مقتطف جديد",
+      "editSnippet": "تعديل المقتطف",
+      "search": "البحث في العناصر المحفوظة...",
+      "emptyBookmarks": "لا توجد إشارات مرجعية بعد. انقر أيقونة الإشارة المرجعية على أي رسالة لحفظها.",
+      "emptySnippets": "لا توجد مقتطفات بعد. أنشئ واحدًا لإعادة استخدام موجّهاتك المفضلة.",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "send": "إرسال إلى المحادثة",
+      "removeBookmark": "إزالة الإشارة المرجعية",
+      "bookmarkThis": "إضافة إشارة مرجعية لهذه الرسالة",
+      "bookmarked": "أُضيفت إشارة مرجعية للرسالة",
+      "bookmarkRemoved": "أُزيلت الإشارة المرجعية",
+      "deleted": "حُذف",
+      "snippetSent": "أُرسل المقتطف",
+      "importSuccess": "استُورد {{count}} من العناصر",
+      "importFailed": "فشل الاستيراد: {{msg}}",
+      "namePlaceholder": "اسم المقتطف",
+      "contentPlaceholder": "الصق موجّهك أو رسالتك هنا...",
+      "contentRequired": "المحتوى مطلوب.",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "titleRequired": "العنوان مطلوب.",
+      "export": "تصدير",
+      "import": "استيراد",
+      "openConversation": "فتح المحادثة",
+      "dateJustNow": "الآن",
+      "dateMinAgo": "قبل {{count}} د",
+      "dateHourAgo": "قبل {{count}} س"
+    },
+    "commands": {
+      "title": "الأوامر",
+      "manage": "إدارة",
+      "helpTitle": "الأوامر",
+      "search": "البحث في الأوامر...",
+      "all": "الكل",
+      "noCommands": "لم يُعثر على أوامر",
+      "addCommand": "إضافة أمر",
+      "remove": "إزالة",
+      "noCustomCommands": "لا توجد أوامر مخصصة بعد. اربط مقتطفًا بالأعلى.",
+      "builtinCommands": "الأوامر المدمجة",
+      "unknownCommand": "أمر غير معروف: /{{cmd}}. اكتب /help لعرض الأوامر المتاحة.",
+      "cmdRequired": "الأمر مطلوب",
+      "cmdInvalidChars": "يُسمح فقط بالأحرف الإنجليزية الصغيرة والأرقام والشرطات السفلية",
+      "cmdConflictBuiltin": "يتعارض مع أمر مدمج",
+      "cmdConflictSnippet": "الأمر مستخدم من قبل مقتطف آخر",
+      "cmdPlaceholder": "الأمر (اختياري)",
+      "cmdOk": "موافق",
+      "selectSnippet": "اختر مقتطفًا...",
+      "compress": "لخّص المحادثة وابدأ جلسة جديدة بالسياق الكامل",
+      "summarize": "أنشئ ملخص تسليم للمحادثة",
+      "done": "تم",
+      "commandShortcuts": "اختصارات الأوامر",
+      "cmdHint": "/mycommand (أحرف صغيرة، بدون مسافات)",
+      "add": "إضافة",
+      "categorySnippet": "مقتطف",
+      "autocompleteHint": "Tab ↹ إكمال · ↵ تنفيذ",
+      "categorySkill": "مهارة",
+      "mentionHint": "Tab ↹ إدراج · لهذه الرسالة فقط",
+      "cmdSearchDesc": "البحث في الويب وحقن النتائج في المحادثة",
+      "cmdSearchUsage": "/search <query>",
+      "cmdNewDesc": "بدء محادثة جديدة",
+      "cmdNewUsage": "/new",
+      "cmdExportDesc": "تصدير المحادثة (markdown أو pdf أو html أو صورة)",
+      "cmdExportUsage": "/export <format>",
+      "cmdCompressDesc": "لخّص المحادثة وابدأ جلسة جديدة بالسياق الكامل",
+      "cmdCompressUsage": "/compress",
+      "cmdSummarizeDesc": "أنشئ ملخص تسليم للمحادثة في المحادثة الحالية",
+      "cmdSummarizeUsage": "/summarize",
+      "cmdHelpDesc": "عرض كل الأوامر المتاحة",
+      "cmdHelpUsage": "/help [command]",
+      "cattools": "أدوات",
+      "catnavigation": "تنقل",
+      "catbuiltin": "مدمجة"
+    },
+    "sidebarSearch": {
+      "placeholder": "البحث في السجل... (#وسم)"
+    },
+    "files": {
+      "standalone": {
+        "packageTitle": "حزمة الملفات المُنشأة",
+        "folderPath": "{{path}} (مع الحفاظ على مسار المجلد)",
+        "singleTitle": "ملف مُنشأ"
+      },
+      "longWork": {
+        "noFiles": "انتهت مهمة LONG_WORK. لم تُنتج أي ملفات.",
+        "complete": "اكتملت مهمة LONG_WORK: ضُغط {{count}} من الملفات.",
+        "projectTitle": "مشروع LONG_WORK",
+        "filesPackaged": "حُزم {{count}} من الملفات"
+      },
+      "webReader": {
+        "fetching": "جارٍ جلب محتوى الصفحة...",
+        "processing": "جارٍ معالجة المحتوى...",
+        "converting": "جارٍ التحويل إلى Markdown...",
+        "creating": "جارٍ إنشاء الملف...",
+        "fetchFailed": "فشل جلب الصفحة.",
+        "parseFailed": "تعذّر استخراج المحتوى الرئيسي من هذه الصفحة.",
+        "unknown": "غير معروف"
+      },
+      "githubReader": {
+        "downloading": "جارٍ تنزيل {{owner}}/{{repo}} ({{branch}})...",
+        "extracting": "جارٍ فك ضغط ZIP...",
+        "processing": "جارٍ معالجة الملفات...",
+        "creating": "جارٍ إنشاء الملف...",
+        "invalidUrl": "رابط GitHub غير صالح. استخدم: https://github.com/owner/repo",
+        "tokenRejected": "رفض GitHub الرمز الخاص بك. تحقق من أنه يملك صلاحية repo وأنه لم تنتهِ صلاحيته.",
+        "notFound": "لم يُعثر على المستودع، أو قد تحتاج إلى رمز GitHub للمستودعات الخاصة. أضفه من الإعدادات المتقدمة.",
+        "downloadFailed": "تعذّر تنزيل {{owner}}/{{repo}}/{{branch}}. تحقق من الرابط وتأكد أن المستودع عام.",
+        "extractFailed": "فشل فك ضغط ZIP: {{msg}}",
+        "directoryTree": "شجرة المجلدات:"
+      },
+      "youtubeReader": {
+        "invalidUrl": "رابط YouTube غير صالح.",
+        "fallbackTitle": "فيديو YouTube",
+        "noTranscript": "[النص المفرغ فارغ. قد لا تتوفر ترجمة نصية لهذا الفيديو.]",
+        "transcriptError": "[خطأ في جلب النص المفرغ: {{msg}}]",
+        "bgScriptError": "[تعذّر جلب بيانات النص المفرغ من سكربت الخلفية.]"
+      },
+      "twitterReader": {
+        "fetchFailed": "فشل جلب معلومات التغريدة من Twitter OEmbed.",
+        "noExtract": "تعذّر استخراج نص التغريدة."
+      }
+    },
+    "exporter": {
+      "branding": "Better DeepSeek",
+      "archiveReport": "تقرير أرشيفي",
+      "userQuery": "استعلام المستخدم",
+      "aiResponse": "رد الذكاء الاصطناعي",
+      "pdfFooter": "أُنشئ المستند عبر إضافة المتصفح Better DeepSeek",
+      "imageHeader": "لقطة طويلة",
+      "imageDate": "التُقطت في {{date}}",
+      "userLabel": "المستخدم",
+      "assistantLabel": "المساعد",
+      "imageFooter": "أُنشئ عبر Better DeepSeek",
+      "htmlLogo": "تصدير Better DeepSeek",
+      "htmlToggleTheme": "تبديل السمة",
+      "htmlFooter": "صُدّر عبر إضافة المتصفح Better DeepSeek",
+      "copy": "نسخ",
+      "copied": "نُسخ!",
+      "powerpoint": "PowerPoint",
+      "presentation": "عرض تقديمي",
+      "bdsTool": "أداة BDS",
+      "imageTooLong": "الجلسة طويلة جدًا ({{height}} ألف بكسل بمقياس {{scale}}x). قد تُقص الصورة عند {{limit}} ألف بكسل. استخدم PDF أو HTML بدلًا من ذلك.",
+      "imageFailed": "لتصدير الصور حد لحجم لوحة الرسم في المتصفح. جرّب تصدير رسائل أقل، أو استخدم PDF/HTML/MD."
+    },
+    "auto": {
+      "fetchFailed": "فشل جلب {{url}}:\n\n{{msg}}",
+      "githubFailed": "فشل جلب مستودع GitHub {{url}}:\n\n{{msg}}",
+      "tweetFailed": "فشل جلب التغريدة {{url}}:\n\n{{msg}}",
+      "youtubeFailed": "فشل جلب فيديو YouTube {{url}}:\n\n{{msg}}",
+      "statusSuccess": "نجاح",
+      "statusError": "خطأ",
+      "statusRejected": "مرفوض",
+      "noOutput": "(لا مخرجات)",
+      "generationError": "خطأ أثناء إنشاء {{toolName}}.",
+      "errorMessage": "رسالة الخطأ: {{msg}}",
+      "correctionPrompt": "حلّل الخطأ أعلاه، وادرس مرجع API للمكتبة، ثم أصلح الكود وقدّم النسخة المصححة داخل الوسم المناسب <BDS:{{tagName}}>. انتبه جيدًا إلى: أسماء دوال API الصحيحة، والوسائط المناسبة، واستدعاء الحفظ/الإخراج المطلوب في النهاية."
+    },
+    "messageProcessor": {
+      "minCost": "<$0.0001",
+      "contextTemplate": "{{used}} / {{total}} ({{percent}}%)",
+      "contextTooltip": "السياق: {{text}}",
+      "longWorkClosed": "أُغلقت مهمة LONG_WORK لانتهاء رد API.",
+      "userPrice": "API: ~{{price}}",
+      "tokenCount": "{{count}} رمز"
+    },
+    "whatsnew": {
+      "title": "ما الجديد",
+      "versionHistory": "سجل الإصدارات",
+      "dismiss": "فهمت، شكرًا!",
+      "reportBug": "الإبلاغ عن خطأ",
+      "requestFeature": "طلب ميزة",
+      "brandingNote": "Better DeepSeek مشروع مجتمعي مفتوح المصدر.",
+      "seeAllChanges": "اطّلع على كل التغييرات في v{{version}} على GitHub",
+      "seeDetailed": "اطّلع على ملاحظات الإصدار المفصلة على GitHub",
+      "features": {
+        "v0_1_17": {
+          "title": "أسئلة المتابعة ومستقبل Better DeepSeek",
+          "features": {
+            "feat_0": {
+              "title": "أسئلة المتابعة",
+              "description": "يستطيع DeepSeek الآن اقتراح أسئلة متابعة بعد الردود. انقر أي اقتراح لتحصل بسرعة على إجابة جديدة."
+            },
+            "feat_1": {
+              "title": "إجراءات تخفيف اكتشاف الروبوتات (تجريبي)",
+              "description": "أصلحنا عدة سلوكيات قد تجعل DeepSeek يصنّف الحسابات كروبوتات. ونتيجة لذلك، ستعمل بعض ميزات الإضافة مثل DeepResearch بشكل أبطأ بوضوح."
+            },
+            "feat_2": {
+              "title": "إصلاح الأخطاء وتحسينات الموثوقية",
+              "description": "أضفنا لوحة سجل الإعلانات، وحسّنا جدولة موجّه النظام وموثوقية الطلبات، وأصلحنا مشكلات متنوعة في الواجهة وتجربة الاستخدام."
+            },
+            "feat_3": {
+              "title": "مستقبل Better DeepSeek",
+              "description": "أود التحدث معكم عن مستقبل Better DeepSeek. يمكنكم الوصول إلى <a href='https://github.com/EdgeTypE/better-deepseek/discussions/256' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>نقاش GitHub</a> من هنا. أحتاج فعلًا إلى آرائكم وأفكاركم."
+            }
+          }
+        },
+        "v0_1_16": {
+          "title": "تحديث الاستقرار والموثوقية",
+          "features": {
+            "feat_0": {
+              "title": "المهارات في المحادثة (إشارات @)",
+              "description": "اكتب @ في المحرر لإضافة مهارة إلى محادثتك. تُطبَّق المهارة المختارة على تلك الرسالة فقط."
+            },
+            "feat_1": {
+              "title": "اكتشاف المهارات",
+              "description": "اكتشف مهارات جديدة وثبّتها من قائمة المهارات."
+            },
+            "feat_2": {
+              "title": "إصلاح الأخطاء وتحسينات الواجهة وتجربة الاستخدام",
+              "description": "إصلاحات عديدة للأخطاء وتحسينات في الواجهة وتجربة الاستخدام في كل أنحاء الإضافة."
+            },
+            "feat_3": {
+              "title": "ملاحظة حول الاستخدام العادل",
+              "description": "ألاحظ أن بعض المستخدمين يحاولون إساءة استخدام خدمة DeepSeek المجانية عبر إضافة Better DeepSeek. أرجو التوقف، فهذا سيؤدي فقط إلى تقييد الخدمة المجانية على الجميع."
+            }
+          }
+        },
+        "v0_1_14": {
+          "title": "مخططات متقدمة واللغة الفارسية وتحسينات",
+          "features": {
+            "feat_0": {
+              "title": "مخططات متقدمة",
+              "description": "يستطيع Better DeepSeek الآن إعداد مخططات أفضل بكثير لك. فقط اطلب من DeepSeek إنشاء مخطط. (رائع جدًا برأيي!)"
+            },
+            "feat_1": {
+              "title": "دعم لغة جديدة",
+              "description": "أُضيف دعم اللغة الفارسية."
+            },
+            "feat_2": {
+              "title": "إصلاح الأخطاء والتحسينات",
+              "description": "إصلاحات عديدة للأخطاء وتحسينات في الأداء في كل أنحاء الإضافة."
+            }
+          }
+        },
+        "v0_1_13": {
+          "title": "إصلاح عاجل 1",
+          "features": {
+            "feat_0": {
+              "title": "إصلاح الانهيار",
+              "description": "تسبب تحديث حديث في DeepSeek بتعطل الإضافة. جهزنا إصلاحًا عاجلًا لاستعادة الوظائف الأساسية للإضافة. نتابع الوضع عن كثب وسنصدر إصلاحات عاجلة أخرى إن لزم."
+            },
+            "feat_1": {
+              "title": "قائمة مزودي البحث",
+              "description": "اضبط محركات البحث المفضلة لديك (Bing وDuckDuckGo Lite وDuckDuckGo HTML) ورتّب أولويتها مباشرة من الإعدادات."
+            }
+          }
+        },
+        "v0_1_12": {
+          "title": "DeepCode والموجّهات المنتظرة والاستقرار",
+          "features": {
+            "feat_0": {
+              "title": "DeepCode (تجريبي)",
+              "description": "وضع برمجة تعاوني يعمل بـ DeepSeek Harness. خطط للمهام في DeepSeek وأرسلها مباشرة إلى Harness باستخدام إضافة <a href='https://github.com/EdgeTypE/dsh-better-deepseek' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>dsh-better-deepseek</a>."
+            },
+            "feat_1": {
+              "title": "الموجّهات المنتظرة",
+              "description": "أرسل رسائل بينما يولّد DeepSeek الردود. يضعها BDS في قائمة انتظار ويرسلها تلقائيًا بعد اكتمال التوليد."
+            },
+            "feat_2": {
+              "title": "تحسينات الاستقرار وتجربة الاستخدام",
+              "description": "إصلاحات في محلل الأدوات لتحديثات واجهة DeepSeek، ودعم تصدير المهارات والشخصيات المُنشأة، وتنظيف البطاقات القديمة، وتحسينات البحث في Android."
+            }
+          }
+        },
+        "v0_1_11": {
+          "title": "خوادم MCP والجداول الديناميكية والاستقرار",
+          "features": {
+            "feat_0": {
+              "title": "دعم خوادم MCP",
+              "description": "اربط خوادم MCP بعيدة بـ DeepSeek للوصول إلى أدوات خارجية. اضبط الخوادم من الإعدادات ← الإعدادات المتقدمة ← خوادم MCP."
+            },
+            "feat_1": {
+              "title": "الجداول الديناميكية",
+              "description": "رتّب البيانات وأعد ترتيب الأعمدة مباشرة في الجداول التي يولّدها DeepSeek."
+            },
+            "feat_2": {
+              "title": "تحسينات الاستقرار وتجربة الاستخدام",
+              "description": "عشرات الإصلاحات للأخطاء وتحسينات في الواجهة وتجربة الاستخدام في كل أنحاء الإضافة."
+            }
+          }
+        },
+        "v0_1_10": {
+          "title": "الاستقرار والتحسين",
+          "features": {
+            "feat_0": {
+              "title": "دعم الصور",
+              "description": "يستطيع DeepSeek الآن البحث عن الصور من Wikimedia Commons وعرضها مباشرة في المحادثة بالوسم الجديد BDS:IMAGE."
+            },
+            "feat_1": {
+              "title": "نظام أوامر الشرطة المائلة",
+              "description": "نظام كامل لأوامر الشرطة المائلة مع إكمال تلقائي، وتسليم السياق، وأوامر مدمجة، وإمكانية إنشاء أوامر مخصصة من المقتطفات المحفوظة."
+            },
+            "feat_2": {
+              "title": "إصلاح الأخطاء وتحسينات تجربة الاستخدام",
+              "description": "إصلاحات عديدة للأخطاء وتحسينات في تجربة الاستخدام في كل أنحاء الإضافة."
+            }
+          }
+        },
+        "v0_1_9": {
+          "title": "موجّهات النظام المتعددة وإعادة بناء المُصوِّر والبحث المعمّق",
+          "features": {
+            "feat_0": {
+              "title": "وضع موجّهات النظام المتعددة والجدولة المتقدمة",
+              "description": "استخدم عدة مدخلات لموجّه النظام مع خيارات جدولة لكل مدخل: الرسالة الأولى، أو كل N جولات، أو دائمًا."
+            },
+            "feat_1": {
+              "title": "إعادة بناء المُصوِّر",
+              "description": "أصبح بالإمكان تغيير حجم عناصر المُصوِّر وتنزيلها. وأُعيد بناء الواجهة بالكامل لتجربة أنظف."
+            },
+            "feat_2": {
+              "title": "DeepResearch",
+              "description": "أخبر DeepSeek بموضوع، وراجع الخطة المُنشأة، وبعد موافقتك يجري بحثًا معمّقًا متعدد الخطوات تلقائيًا."
+            },
+            "feat_3": {
+              "title": "إعادة تصميم التصدير والاستيراد",
+              "description": "يمكن الآن تصدير كل بيانات الإضافة (الإعدادات والمهارات والذكريات والشخصيات والمشاريع) واستيرادها مع دعم اختياري للتشفير."
+            }
+          }
+        },
+        "v0_1_8": {
+          "title": "إعادة بناء الذاكرة والعناصر المحفوظة وساحة تجربة API",
+          "features": {
+            "feat_0": {
+              "title": "إعادة بناء الذاكرة",
+              "description": "أُعيد بناء نظام الذاكرة باعتماد أسلوب قائم على تداخل الرموز لمطابقة السياق بشكل أفضل."
+            },
+            "feat_1": {
+              "title": "العناصر المحفوظة (الإشارات المرجعية والمقتطفات)",
+              "description": "احفظ الرسائل للرجوع إليها لاحقًا. أنشئ مقتطفات وأرسلها بنقرة واحدة."
+            },
+            "feat_2": {
+              "title": "أداة إنشاء المهارات",
+              "description": "اطلب من الذكاء الاصطناعي إنشاء مهارة مخصصة لك مباشرة من المحادثة."
+            },
+            "feat_3": {
+              "title": "استيراد الذاكرة من ذكاء اصطناعي آخر",
+              "description": "استورد ذاكرتك من منصات الذكاء الاصطناعي الأخرى إلى DeepSeek."
+            },
+            "feat_4": {
+              "title": "ساحة تجربة API",
+              "description": "ساحة تجربة مدمجة لاختبار DeepSeek API بسهولة."
+            },
+            "feat_5": {
+              "title": "أداة البحث التلقائي",
+              "description": "استبدلنا قراءة الروابط والبحث المحذوفين من وضع الخبير بأداة بحث مدمجة خاصة بنا."
+            },
+            "feat_6": {
+              "title": "إصلاح الأخطاء وتحسينات تجربة الاستخدام",
+              "description": "إصلاحات عديدة للأخطاء وتحسينات في تجربة الاستخدام في كل أنحاء الإضافة."
+            }
+          }
+        },
+        "v0_1_7": {
+          "title": "الترجمة والموجّهات المخصصة وRAG",
+          "features": {
+            "feat_0": {
+              "title": "نظام الترجمة",
+              "description": "يدعم Better DeepSeek الآن عدة لغات. ساعدنا في تحسين الترجمات أو أضف لغتك على <a href='https://github.com/EdgeTypE/better-deepseek/blob/main/LOCALIZATION.md' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>GitHub</a>."
+            },
+            "feat_1": {
+              "title": "موجّهات مخصصة",
+              "description": "أنشئ عدة موجّهات نظام واحفظها وبدّل بينها بسهولة."
+            },
+            "feat_2": {
+              "title": "بحث RAG في المشروع",
+              "description": "أُضيف نظام RAG أولي. اربط مشروعًا أو اختر مجلدًا محليًا للبحث في الملفات. وسنواصل تحسينه في الإصدارات القادمة."
+            },
+            "feat_3": {
+              "title": "تحسينات الواجهة",
+              "description": "طي وتوسيع الرسائل الطويلة، وأيقونة الإضافة تفتح موقع DeepSeek، وأشرطة حالة الخادم والإعلانات، والمزيد..."
+            },
+            "feat_4": {
+              "title": "إصلاح الأخطاء والأداء",
+              "description": "تحسينات في محلل أدوات BDS وأدوات Office. إصلاح مشكلات عرض الخطوط. تحسينات متنوعة في الاستقرار والأداء، والمزيد..."
+            }
+          }
+        },
+        "v0_1_6": {
+          "title": "Android والتنظيم",
+          "features": {
+            "feat_0": {
+              "title": "نسخة Android",
+              "description": "Better DeepSeek متاح الآن على <a href='https://github.com/EdgeTypE/better-deepseek/releases' target='_blank' style='color: #4d6bfe; text-decoration: underline;'>Android</a>."
+            },
+            "feat_1": {
+              "title": "تصفية المحادثات والوسوم",
+              "description": "نظّم جلساتك بإضافة وسوم. صفِّ المحادثات وجمّعها بسهولة من قائمة الشريط الجانبي."
+            },
+            "feat_2": {
+              "title": "إعادة تصميم واجهة التصدير",
+              "description": "واجهة تصدير مصممة من جديد لـ Markdown وPDF وHTML والصور. صدّر جلسات كاملة أو أجزاء محددة."
+            }
+          }
+        },
+        "v0_1_5": {
+          "title": "التحسين والوضوح",
+          "features": {
+            "feat_0": {
+              "title": "نافذة «ما الجديد»",
+              "description": "أنت تنظر إليها الآن! سنبقيك على اطلاع بآخر التغييرات هنا."
+            },
+            "feat_1": {
+              "title": "تحكم متقدم في الحقن",
+              "description": "اختر بين «دائمًا» أو «الرسالة الأولى» أو «كل X» رسائل مع فواصل قابلة للتخصيص لموجّهات النظام."
+            },
+            "feat_2": {
+              "title": "دعم المستودعات الخاصة",
+              "description": "استورد المستودعات الخاصة عبر رموز الوصول الشخصية لـ GitHub بأمان."
+            },
+            "feat_3": {
+              "title": "تقدير الرموز والتكلفة",
+              "description": "تقدير فوري لاستهلاك الرموز وعرض نافذة السياق للاستخدام المكافئ لـ API."
+            },
+            "feat_4": {
+              "title": "تعطيل الذاكرة",
+              "description": "مفتاح جديد في الإعدادات يمنع الإضافة من حفظ سياق المحادثة."
+            },
+            "feat_5": {
+              "title": "تحسينات الاستقرار",
+              "description": "حُلّت مشكلات معالجة الرسائل وحُسّنت حالة الواجهة عمومًا."
+            }
+          }
+        },
+        "v0_1_4": {
+          "title": "المشاريع والإعدادات المتقدمة",
+          "features": {
+            "feat_0": {
+              "title": "قائمة المشاريع",
+              "description": "تحكم تنظيمي أفضل في الجلسات والملفات."
+            },
+            "feat_1": {
+              "title": "البحث في السجل",
+              "description": "أُضيفت إمكانية البحث إلى الشريط الجانبي لسجل الجلسات."
+            },
+            "feat_2": {
+              "title": "الإعدادات المتقدمة",
+              "description": "أُعيد تصميم قائمة الإعدادات بأقسام قابلة للطي لتوفير المساحة وتحسين التركيز."
+            },
+            "feat_3": {
+              "title": "تعطيل موجّه النظام",
+              "description": "خيار جديد لتعطيل موجّه النظام المخفي بالكامل عند عدم الحاجة إليه."
+            },
+            "feat_4": {
+              "title": "فرض اللغة",
+              "description": "اجعل DeepSeek يرد دائمًا بلغتك المفضلة، بغض النظر عن لغة الإدخال."
+            }
+          }
+        },
+        "v0_1_3": {
+          "title": "طرح الأسئلة والتصدير",
+          "features": {
+            "feat_0": {
+              "title": "أداة طرح الأسئلة",
+              "description": "يستطيع DeepSeek الآن طلب توضيح عندما لا يكون متأكدًا من السياق أو التعليمات."
+            },
+            "feat_1": {
+              "title": "التصدير إلى Markdown وPDF",
+              "description": "صدّر جلسات المحادثة كاملة إلى ملفات Markdown وPDF."
+            },
+            "feat_2": {
+              "title": "إعادة تعيين الموجّه",
+              "description": "أعد موجّه النظام إلى حالته الافتراضية بسهولة."
+            },
+            "feat_3": {
+              "title": "إصلاحات التنقل",
+              "description": "حُلّت مشكلات إعادة تحميل الصفحة كاملة عند النقر على الشعار أو «محادثة جديدة»."
+            }
+          }
+        },
+        "v0_1_2": {
+          "title": "متعدد المتصفحات ومشغّلات الكود",
+          "features": {
+            "feat_0": {
+              "title": "دعم Firefox",
+              "description": "أُضيف دعم تجريبي لمتصفح Firefox."
+            },
+            "feat_1": {
+              "title": "مشغّلات كود محسّنة",
+              "description": "حُدّث مشغّل Python وأُضيفت بيئات تنفيذ جديدة لـ JS وTS."
+            },
+            "feat_2": {
+              "title": "الجلب التلقائي من GitHub",
+              "description": "احقن مستودعات GitHub مباشرة في المحادثة عبر الأمر BDS:AUTO."
+            }
+          }
+        },
+        "v0_1_1": {
+          "title": "الدعم الصوتي والموثوقية",
+          "features": {
+            "feat_0": {
+              "title": "دعم صوتي كامل",
+              "description": "تكامل كامل لتحويل الكلام إلى نص والنص إلى كلام."
+            },
+            "feat_1": {
+              "title": "إعدادات الصوت",
+              "description": "لغات الصوت والتعرف قابلة للضبط من الإعدادات."
+            },
+            "feat_2": {
+              "title": "تنقل محسّن",
+              "description": "أصبح الشعار و«محادثة جديدة» وسوم &lt;a&gt; حقيقية تدعم «الفتح في تبويب جديد»."
+            },
+            "feat_3": {
+              "title": "موثوقية البث",
+              "description": "معالجة أفضل للبث المتوقف وإغلاق تلقائي للوسوم."
+            }
+          }
+        }
+      }
+    },
+    "language": {
+      "en": "الإنجليزية",
+      "tr": "التركية",
+      "ru": "الروسية",
+      "zh-cn": "الصينية المبسطة",
+      "fa": "الفارسية",
+      "ar": "العربية"
+    },
+    "apiPlayground": {
+      "title": "ساحة تجربة API",
+      "builder": "المُنشئ",
+      "response": "الرد",
+      "history": "السجل",
+      "presets": "إعدادات جاهزة",
+      "endpoint": "نقطة النهاية",
+      "model": "النموذج",
+      "messages": "الرسائل",
+      "stream": "البث",
+      "temperature": "درجة الحرارة",
+      "maxTokens": "أقصى عدد رموز",
+      "topP": "Top P",
+      "frequencyPenalty": "عقوبة التكرار",
+      "presencePenalty": "عقوبة الحضور",
+      "thinking": "التفكير",
+      "disabled": "معطل",
+      "enabled": "مفعّل",
+      "budgetToken": "رموز الميزانية",
+      "reasoningEffort": "جهد الاستدلال",
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "مرتفع",
+      "responseFormat": "تنسيق الرد",
+      "text": "نص",
+      "jsonObject": "كائن JSON",
+      "jsonSchema": "مخطط JSON",
+      "schema": "المخطط",
+      "tools": "الأدوات",
+      "toolChoice": "اختيار الأداة",
+      "auto": "تلقائي",
+      "required": "مطلوب",
+      "none": "لا شيء",
+      "toolName": "اسم الأداة",
+      "addTool": "إضافة أداة",
+      "addMessage": "إضافة رسالة",
+      "role": "الدور",
+      "content": "المحتوى",
+      "name": "الاسم",
+      "prefix": "البادئة",
+      "toolCallId": "معرّف استدعاء الأداة",
+      "remove": "إزالة",
+      "moveUp": "نقل للأعلى",
+      "moveDown": "نقل للأسفل",
+      "beta": "تجريبي",
+      "prefixCompletion": "إكمال البادئة",
+      "store": "التخزين",
+      "reasoning": "الاستدلال",
+      "metadata": "البيانات الوصفية",
+      "userId": "معرّف المستخدم",
+      "labels": "التسميات",
+      "logprobs": "Logprobs",
+      "topLogprobs": "Top Logprobs",
+      "copy": "نسخ",
+      "noResponse": "أرسل طلبًا لرؤية الرد.",
+      "noKey": "لا يوجد مفتاح",
+      "messagePlaceholder": "أدخل محتوى الرسالة...",
+      "sending": "جارٍ الإرسال...",
+      "send": "إرسال",
+      "reset": "إعادة تعيين",
+      "saveRequest": "حفظ الطلب",
+      "saveName": "حفظ الاسم",
+      "manageKeys": "إدارة مفاتيح API",
+      "addKey": "إضافة مفتاح",
+      "noKeysHint": "لا توجد مفاتيح API محفوظة. أضف مفتاحًا لبدء إرسال الطلبات.",
+      "useActiveKey": "المفتاح المستخدم: {{name}}",
+      "noActiveKey": "لا يوجد مفتاح API نشط",
+      "searchHistory": "البحث في السجل...",
+      "allModels": "كل النماذج",
+      "exportHistory": "تصدير",
+      "clearHistory": "مسح",
+      "noHistory": "لا توجد مدخلات في السجل بعد.",
+      "delete": "حذف",
+      "historyLimit": "السجل محدود بـ 500 مدخل. صدّره لحفظه قبل المسح.",
+      "builtinPresets": "إعدادات جاهزة مدمجة",
+      "savedRequests": "الطلبات المحفوظة",
+      "viewCurl": "عرض cURL",
+      "copyCode": "نسخ الكود",
+      "clear": "مسح",
+      "latency": "زمن الاستجابة",
+      "finishReason": "سبب الانتهاء",
+      "tokens": "الرموز",
+      "input": "الإدخال",
+      "output": "الإخراج",
+      "cacheHit": "إصابة ذاكرة التخزين المؤقت",
+      "cacheMiss": "إخفاق ذاكرة التخزين المؤقت",
+      "cacheSavings": "التوفير من ذاكرة التخزين المؤقت",
+      "cost": "التكلفة",
+      "estimatedCost": "التكلفة التقديرية",
+      "responseTime": "وقت الرد",
+      "rawResponse": "الرد الخام",
+      "streamChunks": "أجزاء البث",
+      "toolsCalled": "الأدوات المستدعاة",
+      "enterJsonSchema": "أدخل مخطط JSON...",
+      "saveNamePlaceholder": "سمِّ هذا الطلب...",
+      "betaFeatureDescription": "ميزات نقطة النهاية التجريبية (استخدمها بحذر).",
+      "codeGen": "توليد الكود",
+      "promptSuffix": "لاحقة الموجّه"
+    },
+    "queue": {
+      "title": "الرسائل المنتظرة",
+      "waitingForAI": "في انتظار الذكاء الاصطناعي...",
+      "sendingNext": "جارٍ إرسال التالية...",
+      "clearAll": "مسح الكل",
+      "addToQueue": "إضافة إلى قائمة الانتظار",
+      "enterToQueueTip": "الذكاء الاصطناعي يولّد الآن. اضغط Enter لوضع موجّهك في قائمة الانتظار.",
+      "moveUp": "نقل للأعلى",
+      "moveDown": "نقل للأسفل",
+      "itemCount.one": "{{count}} عنصر",
+      "itemCount.other": "{{count}} عناصر"
+    },
+    "deepResearchRevision": {
+      "title": "طلب تغييرات على الخطة",
+      "run": "التشغيل: {{id}}",
+      "closeAria": "إغلاق مراجعة البحث المعمّق",
+      "placeholder": "صِف ما يجب تغييره في خطة البحث...",
+      "cancel": "إلغاء",
+      "submit": "إرسال الملاحظات",
+      "cancelledToast": "أُلغيت مراجعة البحث المعمّق."
+    },
+    "tableInjector": {
+      "columnOptions": "خيارات العمود",
+      "hideRow": "إخفاء الصف",
+      "manageColumnsRows": "إدارة الأعمدة والصفوف",
+      "sortAsc": "▲ ترتيب من A إلى Z",
+      "sortDesc": "▼ ترتيب من Z إلى A",
+      "hideColumn": "إخفاء العمود",
+      "showColumn": "إظهار العمود",
+      "columns": "الأعمدة",
+      "hiddenRows": "الصفوف المخفية ({{count}})",
+      "showAll": "إظهار كل الأعمدة والصفوف",
+      "columnLabel": "العمود {{n}}"
+    },
+    "shareModal": {
+      "searchEngineWarning": "قد تكتشف محركات البحث المحادثات المشتركة وتفهرسها."
+    },
+    "tips": {
+      "0": "لتصدير محادثة، انقر الزر ... بجانب الجلسة في سجل المحادثات.",
+      "1": "يمكنك تعطيل مربع النصائح هذا من الإعدادات.",
+      "2": "يمكنك تصدير إعداداتك وبياناتك الحالية. ما عليك إلا زيارة قسم الإعدادات المتقدمة.",
+      "3": "احفظ موجّهاتك المستخدمة كثيرًا كمقتطفات وأرسلها مجددًا بسهولة لاحقًا. ويمكنك حتى ربط المقتطفات بأمر «/» لتسريع العمل. زر تبويب المقتطفات في لوحة BDS للتفاصيل.",
+      "4": "هل تعلم أنه يمكنك تفعيل وضع موجّهات النظام المتعددة لاستخدام عدة موجّهات نظام في الوقت نفسه، مع جداول وشروط متنوعة لإنشاء سير عمل مخصص لك؟",
+      "5": "يمكنك استيراد ذكرياتك من ذكاء اصطناعي آخر إلى BDS. انقر «استيراد الذاكرة من ذكاء اصطناعي آخر» أسفل قسم الذاكرة.",
+      "6": "هل تعلم أن لـ Better DeepSeek أيضًا <a href=\"https://github.com/EdgeTypE/better-deepseek\" target=\"_blank\" rel=\"noopener noreferrer\">تطبيق Android</a>؟",
+      "7": "إذا أعجبتك الإضافة، فشاركها مع أصدقائك! ولطلب ميزة، أخبرنا عبر <a href=\"https://github.com/EdgeTypE/better-deepseek\" target=\"_blank\" rel=\"noopener noreferrer\">صفحتنا على GitHub</a>.",
+      "8": "هل تعلم أنه يمكنك ربط خوادم MCP بـ Better DeepSeek؟ راجع الإعدادات المتقدمة.",
+      "9": "يمكنك تخصيص الواجهة كما تحب باستخدام CSS المخصص.",
+      "10": "نريد إضافة دعم لمزيد من اللغات في Better DeepSeek. إن أردت إضافة لغتك، فاطّلع على <a href=\"https://github.com/EdgeTypE/better-deepseek/blob/main/LOCALIZATION.md\" target=\"_blank\" rel=\"noopener noreferrer\">هذه الصفحة</a>. وإذا لاحظت أي أخطاء في الترجمة، يمكنك إصلاحها.",
+      "11": "يمكنك إضافة وسوم إلى أي جلسة محادثة بالنقر على الزر ... في سجل الجلسات. ثم استخدم هذه الوسوم للبحث في محادثاتك أو تصفيتها بسرعة.",
+      "12": "يمكنك إنشاء مهارات أو شخصيات جديدة بمجرد أن تطلب ذلك من DeepSeek. أخبره فقط بما تحتاج.",
+      "title": "💡 نصيحة",
+      "disableInSettings": "يمكنك تعطيل هذا من الإعدادات."
+    },
+    "contextMenu": {
+      "askDeepSeek": "اسأل DeepSeek",
+      "summarizePage": "لخّص باستخدام DeepSeek",
+      "summarizePrompt": "لخّص صفحة الويب هذه: {{url}}"
+    },
+    "skillChip": {
+      "activeCount": "{{count}} مهارات",
+      "ariaLabelSingle": "المهارة النشطة: {{name}}",
+      "ariaLabelMultiple": "{{count}} من المهارات نشطة",
+      "disableSingle": "تعطيل {{name}}",
+      "disableAll": "تعطيل كل المهارات",
+      "disabledToast": "عُطّلت المهارة «{{name}}»",
+      "allDisabledToast": "عُطّل {{count}} من المهارات",
+      "panelTitle": "المهارات النشطة",
+      "closePanel": "إغلاق",
+      "manageInDrawer": "إدارة المهارات"
+    },
+    "followUp": {
+      "accept": "نعم",
+      "sent": "أُرسل"
+    }
+  }
+}
