@@ -10,7 +10,7 @@
     SPEECH_LANGUAGES,
   } from "../../lib/constants.js";
   import { getActiveProject, updateProject } from "../project-manager.js";
-  import { t, i18n, availableLocaleCodes } from "../../lib/i18n.svelte.js";
+  import { t, i18n, availableLocaleCodes, DEFAULT_LOCALE } from "../../lib/i18n.svelte.js";
   import { SEARCH_PROVIDER_CATALOG, buildSearchProviderCatalog } from "../files/search-reader.js";
   import { CSS_PRESETS } from "../../lib/constants.js";
   import {
@@ -243,7 +243,7 @@
   let mcpServers = $state([...appState.mcpServers]);
   let searchProviderRows = $state(buildSearchProviderRows(appState.settings.searchProviders));
   let activeSearchProviderCount = $derived(searchProviderRows.filter((row) => row.enabled).length);
-  let locale = $state(appState.settings.locale || availableLocaleCodes[0] || "en");
+  let locale = $state(appState.settings.locale || DEFAULT_LOCALE);
   let syncLocale = $state(Boolean(appState.settings.syncLocale));
   let customCSS = $state(appState.settings.customCSS || "");
   let editingSnippetId = $state(null);
@@ -1053,7 +1053,7 @@
     injectSystemDateTime = Boolean(appState.settings.injectSystemDateTime);
     followUpSuggestions = appState.settings.followUpSuggestions !== false;
     skipDeletionConfirmation = Boolean(appState.settings.skipDeletionConfirmation);
-    locale = appState.settings.locale || availableLocaleCodes[0] || "en";
+    locale = appState.settings.locale || DEFAULT_LOCALE;
     syncLocale = Boolean(appState.settings.syncLocale);
     customCSS = appState.settings.customCSS || "";
     disableTipBox = Boolean(appState.settings.disableTipBox);

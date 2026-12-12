@@ -2,6 +2,11 @@ const localeModules = import.meta.glob("../locales/*.json", { eager: true });
 let locales = $state({});
 const availableLocaleCodes = [];
 
+// The fallback language is pinned, never inferred from glob order: adding a
+// locale whose code sorts before "en" (e.g. "ar") would otherwise turn it into
+// the default UI language and the fallback for missing keys.
+export const DEFAULT_LOCALE = "en";
+
 function getLocaleCode(path) {
   return path.match(/([^/\\]+)\.json$/)?.[1];
 }
@@ -44,13 +49,13 @@ function getSystemLanguageCode() {
     rawLocale = navigator.language;
   }
 
-  return String(rawLocale || availableLocaleCodes[0] || "en").replace("_", "-").split("-")[0];
+  return String(rawLocale || DEFAULT_LOCALE).replace("_", "-").split("-")[0];
 }
 
 class I18nManager {
-  locale = $state(availableLocaleCodes[0] || "en");
+  locale = $state(DEFAULT_LOCALE);
 
-  messages = $derived(locales[this.locale] || locales[availableLocaleCodes[0]]);
+  messages = $derived(locales[this.locale] || locales[DEFAULT_LOCALE]);
 
   /**
    * Initializes the locale from chrome.storage.local, cookies, or falls back to system preferences.
@@ -89,7 +94,7 @@ class I18nManager {
     const resolvedDetectedLocale = resolveLocaleCode(detectedLang)
       || resolveLocaleCode(typeof navigator !== "undefined" ? navigator.language : null);
 
-    this.locale = resolvedDetectedLocale || availableLocaleCodes[0] || "en";
+    this.locale = resolvedDetectedLocale || DEFAULT_LOCALE;
   }
 
   /**
@@ -168,8 +173,8 @@ class I18nManager {
 
     let value = this.resolvePath(this.messages.messages, parts);
 
-    if (value === undefined && this.locale !== availableLocaleCodes[0]) {
-      const fallback = availableLocaleCodes[0] || "en";
+    if (value === undefined && this.locale !== DEFAULT_LOCALE) {
+      const fallback = DEFAULT_LOCALE;
       if (locales[fallback]?.messages) {
         value = this.resolvePath(locales[fallback].messages, parts);
       }
