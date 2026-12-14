@@ -76,5 +76,11 @@
     "show": true,
     "message": "I'd like to talk with you about the future of Better DeepSeek and hear your thoughts. Please check out the [GitHub Discussion](https://github.com/EdgeTypE/better-deepseek/discussions/256). -BDS",
     "type": "info"
+  },
+  {
+    "id": "deepseek-v4-1-flash-1217-released-v1",
+    "show": true,
+    "message": "DeepSeek V4.1 Flash 1217 has been released and is now available on the web interface. -BDS",
+    "type": "info"
   }
 ]
