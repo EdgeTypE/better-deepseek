@@ -9,6 +9,7 @@
 
 import { normalizeConfig, normalizeDeepResearch } from "./config.js";
 import { patchFetch } from "./fetch-patch.js";
+import { installInstructionFileExperiment } from "./instruction-file-experiment.js";
 import { patchXmlHttpRequest } from "./xhr-patch.js";
 import {
   buildDeepSeekApiHeaders,
@@ -435,6 +436,7 @@ import {
 
   // ── Patch network APIs ──
   installInputTracker(state);
+  installInstructionFileExperiment(state);
   patchTelemetryStringify(state);
   patchSendBeacon(state);
   patchFetch(state, isChatCompletionUrl, markCompletionRequestStart, markCompletionRequestEnd);

@@ -10,6 +10,7 @@
 import { searchActiveProjectRAG, formatRagInjections } from "../lib/rag-engine.js";
 import { buildQuoteContextBlock } from "../lib/quote-context.js";
 import { parseSkillMentions } from "../lib/skill-mentions.js";
+import { matchingInstructionStage, resolveInstructionFileDelivery } from "./instruction-file-stage.js";
 import {
   LIVE_MODE_SYSTEM_PROMPT,
   FOLLOW_UP_PROMPT_INSTRUCTION,
@@ -148,6 +149,7 @@ export function mutatePayload(payload, state, options = {}) {
         }
       }
 
+      const instructionStage = matchingInstructionStage(state, cleanText, isFirstTurn);
       const prefix = buildHiddenPrefix(
         cleanText,
         conversationId,
@@ -155,16 +157,17 @@ export function mutatePayload(payload, state, options = {}) {
         forceSystemPrompt,
         messages,
         target,
-        { preview, now, userMsgCount, isFirstMessage: isFirstTurn }
+        { preview, now: instructionStage?.now ?? now, userMsgCount, isFirstMessage: isFirstTurn }
       );
+      const useInstructionFile = resolveInstructionFileDelivery(state, instructionStage, preview);
 
       if (!preview) {
         window.dispatchEvent(new CustomEvent("bds:mutation-applied", {
-          detail: JSON.stringify({ conversationId, injectedText: prefix || "", userPrompt: cleanText })
+          detail: JSON.stringify({ conversationId, injectedText: useInstructionFile ? "" : prefix || "", userPrompt: cleanText })
         }));
       }
 
-      if (prefix) {
+      if (prefix && !useInstructionFile) {
         setMessageText(target, `${prefix}\n\n${cleanText}`);
         changed = true;
       } else if (cleanText !== currentText) {
@@ -193,6 +196,7 @@ export function mutatePayload(payload, state, options = {}) {
       forceSystemPrompt = isFirstMessageEdit;
     }
 
+    const instructionStage = matchingInstructionStage(state, cleanText, isFirstTurn);
     const prefix = buildHiddenPrefix(
       cleanText,
       conversationId,
@@ -200,15 +204,16 @@ export function mutatePayload(payload, state, options = {}) {
       forceSystemPrompt,
       null,
       null,
-      { preview, now, userMsgCount, isFirstMessage: isFirstTurn }
+      { preview, now: instructionStage?.now ?? now, userMsgCount, isFirstMessage: isFirstTurn }
     );
+    const useInstructionFile = resolveInstructionFileDelivery(state, instructionStage, preview);
     if (!preview) {
       window.dispatchEvent(new CustomEvent("bds:mutation-applied", {
-        detail: JSON.stringify({ conversationId, injectedText: prefix || "", userPrompt: cleanText })
+        detail: JSON.stringify({ conversationId, injectedText: useInstructionFile ? "" : prefix || "", userPrompt: cleanText })
       }));
     }
 
-    if (prefix) {
+    if (prefix && !useInstructionFile) {
       payload.prompt = `${prefix}\n\n${cleanText}`;
       changed = true;
     } else if (cleanText !== payload.prompt) {
