@@ -73,7 +73,16 @@ export function injectCodeBlockCollapse(rootNode) {
 
     const container = findButtonContainer(banner);
     const sibling = container.querySelector('[role="button"], .ds-button');
-    const baseClass = sibling ? sibling.className.replace(/bds-code-collapse-btn/g, "").trim() : DEFAULT_BTN_CLASS;
+    // Copy only native button classes — BDS-injected classes like `bds-run-btn`
+    // on a sibling would otherwise leak onto the collapse control (and break
+    // selectors that count run buttons).
+    const baseClass =
+      (sibling &&
+        String(sibling.className || "")
+          .split(/\s+/)
+          .filter((cls) => cls && !cls.startsWith("bds-"))
+          .join(" ")) ||
+      DEFAULT_BTN_CLASS;
 
     const btn = document.createElement("div");
     btn.className = `${baseClass} ${BTN_CLASS}`.trim();

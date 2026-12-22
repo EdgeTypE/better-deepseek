@@ -106,10 +106,21 @@ async function initDevLogging() {
   try {
     if (typeof chrome !== "undefined" && chrome.storage?.local?.get) {
       const data = await new Promise((resolve) => {
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          resolve(result || {});
+        };
         try {
-          chrome.storage.local.get("bds_devlog", (result) => resolve(result || {}));
+          // Chrome/Firefox call the callback; the Android polyfill is
+          // promise-only and ignores it. Support both so init() never stalls.
+          const maybePromise = chrome.storage.local.get("bds_devlog", finish);
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise.then(finish, () => finish({}));
+          }
         } catch {
-          resolve({});
+          finish({});
         }
       });
       if (data && Object.prototype.hasOwnProperty.call(data, "bds_devlog")) {

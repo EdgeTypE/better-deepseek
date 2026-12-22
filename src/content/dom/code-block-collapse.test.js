@@ -118,6 +118,18 @@ describe("code-block-collapse (issue #244)", () => {
     expect(noBanner.hasAttribute("data-bds-code-collapse")).toBe(false);
   });
 
+  it("does not copy BDS-injected classes from a sibling button", () => {
+    const block = codeBlock();
+    const runBtn = block.querySelector('[role="button"]');
+    runBtn.classList.add("bds-run-btn");
+    document.body.appendChild(block);
+
+    injectCodeBlockCollapse(block);
+    const btn = block.querySelector(".bds-code-collapse-btn");
+    expect(btn.classList.contains("bds-run-btn")).toBe(false);
+    expect(btn.classList.contains("ds-button")).toBe(true);
+  });
+
   it("does not corrupt message text extraction when a block is collapsed", () => {
     const node = document.createElement("div");
     node.appendChild(codeBlock("rust", "let value = 42;"));
