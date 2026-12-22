@@ -219,6 +219,81 @@ describe("message processor integration", () => {
     expect(node.querySelector(".ds-markdown").classList.contains("bds-hidden-message")).toBe(true);
   });
 
+  it("keeps native markdown for follow-up-only replies and mounts the card below", () => {
+    const node = createMessageNode(
+      'Here is the answer.\n<BDS:follow_up label="Want more?" query="Tell me more."/>',
+    );
+
+    processMessageNode(node);
+
+    const markdown = node.querySelector(".ds-markdown");
+    expect(markdown.classList.contains("bds-hidden-message")).toBe(false);
+    const hiddenTag = markdown.querySelector(".bds-followup-tag-hidden");
+    expect(hiddenTag).toBeTruthy();
+    expect(hiddenTag.textContent).toMatch(/BDS:follow_up/i);
+    // The visible prose stays outside the hidden span.
+    expect(markdown.textContent).toContain("Here is the answer.");
+
+    expect(mocks.mount).toHaveBeenCalledOnce();
+    const options = mocks.mount.mock.calls[0][1];
+    expect(options.props.blocks).toHaveLength(1);
+    expect(options.props.blocks[0].name).toBe("follow_up");
+    expect(options.props.blocks[0].attrs.query).toBe("Tell me more.");
+    expect(node.querySelector(".bds-followup-host")).toBeTruthy();
+    expect(node.querySelector(".bds-overlay-host")).toBeNull();
+  });
+
+  it("hides only the paragraph that held the follow-up tag", () => {
+    const rawText = 'Code block stays.\n<BDS:follow_up label="More?" query="Tell me more."/>';
+    const node = document.createElement("div");
+    node.className = "ds-message";
+    node.dataset.role = "assistant";
+    node.dataset.latest = "1";
+    node.dataset.absoluteLast = "1";
+    node.dataset.rawText = rawText;
+    const markdown = document.createElement("div");
+    markdown.className = "ds-markdown";
+    markdown.innerHTML =
+      '<p class="ds-markdown-paragraph">Code block stays.</p>' +
+      '<p class="ds-markdown-paragraph">&lt;BDS:follow_up label="More?" query="Tell me more."/&gt;</p>';
+    node.appendChild(markdown);
+    document.body.appendChild(node);
+
+    processMessageNode(node);
+
+    const paragraphs = markdown.querySelectorAll("p");
+    expect(paragraphs[0].classList.contains("bds-followup-tag-hidden")).toBe(false);
+    expect(paragraphs[0].textContent).toBe("Code block stays.");
+    expect(paragraphs[1].classList.contains("bds-followup-tag-hidden")).toBe(true);
+    expect(markdown.classList.contains("bds-hidden-message")).toBe(false);
+  });
+
+  it("does not remount the follow-up card on unchanged scans", () => {
+    const node = createMessageNode(
+      'Answer.\n<BDS:follow_up label="More?" query="Tell me more."/>',
+    );
+
+    processMessageNode(node);
+    processMessageNode(node);
+
+    expect(mocks.mount).toHaveBeenCalledOnce();
+    expect(node.querySelectorAll(".bds-followup-host")).toHaveLength(1);
+  });
+
+  it("still uses the overlay when follow_up is mixed with another BDS block", () => {
+    const node = createMessageNode(
+      'Intro\n<BDS:chart>{"type":"bar"}</BDS:chart>\n<BDS:follow_up label="More?" query="Tell me more."/>',
+    );
+
+    processMessageNode(node);
+
+    expect(mocks.mount).toHaveBeenCalledOnce();
+    const props = mocks.mount.mock.calls[0][1].props;
+    expect(props.blocks.map((block) => block.name)).toEqual(["chart", "follow_up"]);
+    expect(node.querySelector(".ds-markdown").classList.contains("bds-hidden-message")).toBe(true);
+    expect(node.querySelector(".bds-followup-host")).toBeNull();
+  });
+
   it("updates an existing tool overlay without mounting a duplicate", () => {
     const node = createMessageNode(
       "Intro\n<BDS:VISUALIZER><div>viz</div></BDS:VISUALIZER>",

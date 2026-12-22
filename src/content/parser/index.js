@@ -179,6 +179,7 @@ export function parseBdsMessage(rawText, isSettled = false) {
 
   const result = {
     containsControlTags: false,
+    hasNonFollowUpControlTags: false,
     longWorkOpen: false,
     longWorkClose: false,
     renderableBlocks: [],
@@ -219,6 +220,11 @@ export function parseBdsMessage(rawText, isSettled = false) {
   const hidingMatches = Array.from(text.matchAll(hidingRegex))
     .filter(m => !isInsideCodeBlock(m.index));
   result.containsControlTags = hidingMatches.length > 0;
+  // A follow_up tag is presentational: it only adds a suggestion card under the
+  // message, so callers can keep the native markdown for such replies.
+  result.hasNonFollowUpControlTags = hidingMatches.some(
+    (m) => !/^<BDS:follow_?up$/i.test(String(m[1] || ""))
+  );
   result.longWorkOpen = Array.from(text.matchAll(/<BDS:LONG_WORK>/gi))
     .some(m => !isInsideCodeBlock(m.index));
   result.longWorkClose = Array.from(text.matchAll(/<\/BDS:LONG_WORK>/gi))

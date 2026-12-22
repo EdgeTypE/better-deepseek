@@ -58,6 +58,7 @@ import {
 } from "./dom/dom-safety.js";
 import { mount, unmount } from "svelte";
 import MessageOverlay from "./ui/MessageOverlay.svelte";
+import FollowUpHost from "./ui/FollowUpHost.svelte";
 import { i18n } from "../lib/i18n.svelte.js";
 import { remoteConfig } from "../lib/remote-config.svelte.js";
 import { makeId, buildTimestamp } from "../lib/utils/helpers.js";
@@ -170,6 +171,10 @@ export function disposeMessageNode(node) {
     if (stateData.stallTimer) { clearTimeout(stateData.stallTimer); stateData.stallTimer = null; }
     if (stateData.voiceTimer) { clearTimeout(stateData.voiceTimer); stateData.voiceTimer = null; }
     if (stateData.deepResearchTimer) { clearTimeout(stateData.deepResearchTimer); stateData.deepResearchTimer = null; }
+    if (stateData.followUpComponent) {
+      try { unmount(stateData.followUpComponent); } catch (e) { /* already unmounted */ }
+      stateData.followUpComponent = null;
+    }
   }
 
   const entry = messageOverlays.get(node);
@@ -754,6 +759,9 @@ export function processMessageNode(node, nodeIndex = -1, nodes = null, context =
 
   if (stateData.hash === signature && stateData.forceClosedTags === shouldForceCloseTags) {
     if (role === "assistant") {
+      if (stateData.followUpOnly) {
+        hideFollowUpTagsInNativeMessage(node);
+      }
       syncVisibilityState(node, isLatestAssistant, stateData, isSettled);
     }
     return;
@@ -991,9 +999,20 @@ export function processMessageNode(node, nodeIndex = -1, nodes = null, context =
     // Store parsing result for syncVisibilityState in WeakMap
     stateData.isStreamingTool = parsed.isStreamingTool;
     stateData.isLongWorkActive = state.longWork.active && !parsed.longWorkClose;
-    stateData.hasControlTags = parsed.containsControlTags;
+    const followUpOnly = isFollowUpOnlyMessage(parsed);
+    stateData.followUpOnly = followUpOnly;
+    // Follow-up-only replies keep the native markdown (code blocks, math,
+    // highlighting) and get their cards mounted below it instead of an overlay.
+    stateData.hasControlTags = parsed.containsControlTags && !followUpOnly;
 
     syncVisibilityState(node, isLatestAssistant, stateData, isSettled);
+
+    if (followUpOnly) {
+      hideFollowUpTagsInNativeMessage(node);
+      mountFollowUpHost(node, stateData, parsed.renderableBlocks);
+    } else {
+      cleanupFollowUpHost(node, stateData);
+    }
 
     const isGenerating = !!node.querySelector('.ds-cursor, ._streaming') || (isLatestAssistant && isSystemGenerating());
 
@@ -1093,7 +1112,7 @@ export function processMessageNode(node, nodeIndex = -1, nodes = null, context =
 
     // TAG-DRIVEN INTERFACE LOCK
     const isCurrentlyLoading = parsed.isStreamingTool || stateData.isLongWorkActive;
-    const hasTags = parsed.containsControlTags || isCurrentlyLoading;
+    const hasTags = !followUpOnly && (parsed.containsControlTags || isCurrentlyLoading);
 
     if (hasTags) {
       // Ensure a stable loading index for this message
@@ -1276,6 +1295,195 @@ function removeStaleMessageOverlays(host) {
   for (const overlay of host.querySelectorAll(".bds-message-overlay")) {
     overlay.remove();
   }
+}
+
+const FOLLOW_UP_TAG_RE = /(?:<|&lt;)BDS:follow_?up\b[\s\S]*?(?:\/>|(?:<|&lt;)\/BDS:follow_?up(?:>|&gt;))/gi;
+const FOLLOW_UP_TAG_START_RE = /BDS:follow_?up/i;
+
+/**
+ * True when the only BDS markup in a reply is follow-up suggestion tag(s):
+ * the body needs no re-render, so the native markdown can stay visible and
+ * only the suggestion cards are mounted below it.
+ */
+function isFollowUpOnlyMessage(parsed) {
+  if (!parsed || !parsed.containsControlTags) return false;
+  if (parsed.hasNonFollowUpControlTags) return false;
+  if (parsed.isStreamingTool || parsed.longWorkOpen || parsed.longWorkClose) return false;
+
+  const blocks = Array.isArray(parsed.renderableBlocks) ? parsed.renderableBlocks : [];
+  if (blocks.length === 0 || blocks.some((block) => block?.name !== "follow_up")) return false;
+
+  if (
+    parsed.createFiles?.length ||
+    parsed.memoryWrites?.length ||
+    parsed.characterCreates?.length ||
+    parsed.skillCreates?.length ||
+    parsed.askQuestions?.length
+  ) {
+    return false;
+  }
+  const dr = parsed.deepResearch;
+  if (dr && (dr.plans?.length || dr.statuses?.length || dr.reports?.length || dr.stepDone?.length)) {
+    return false;
+  }
+  const auto = parsed.autoRequests;
+  if (auto && Object.values(auto).some((list) => Array.isArray(list) && list.length > 0)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Wrap the tag portions of a container's text nodes in hidden spans. Text
+ * content is preserved (only the DOM shape changes) so message hashing and
+ * parsing stay stable across rescans.
+ */
+function hideFollowUpTagRanges(container) {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  const nodes = [];
+  let full = "";
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const value = node.nodeValue || "";
+    nodes.push({ node, start: full.length, end: full.length + value.length });
+    full += value;
+  }
+  if (!FOLLOW_UP_TAG_START_RE.test(full)) return false;
+
+  const ranges = [];
+  FOLLOW_UP_TAG_RE.lastIndex = 0;
+  let match;
+  while ((match = FOLLOW_UP_TAG_RE.exec(full)) !== null) {
+    ranges.push([match.index, match.index + match[0].length]);
+  }
+  if (ranges.length === 0) {
+    const start = full.search(/<BDS:follow_?up/i);
+    if (start !== -1) ranges.push([start, full.length]);
+  }
+  if (ranges.length === 0) return false;
+
+  let changed = false;
+  for (const { node, start, end } of nodes) {
+    if (node.parentElement?.closest?.(".bds-followup-tag-hidden")) continue;
+    const localRanges = [];
+    for (const [rangeStart, rangeEnd] of ranges) {
+      const from = Math.max(rangeStart, start) - start;
+      const to = Math.min(rangeEnd, end) - start;
+      if (to > from) localRanges.push([from, to]);
+    }
+    if (localRanges.length === 0) continue;
+    localRanges.sort((a, b) => a[0] - b[0]);
+
+    const value = node.nodeValue || "";
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+    for (const [from, to] of localRanges) {
+      if (from > cursor) {
+        fragment.appendChild(document.createTextNode(value.slice(cursor, from)));
+      }
+      const span = document.createElement("span");
+      span.className = "bds-followup-tag-hidden";
+      span.textContent = value.slice(from, to);
+      fragment.appendChild(span);
+      cursor = to;
+    }
+    if (cursor < value.length) {
+      fragment.appendChild(document.createTextNode(value.slice(cursor)));
+    }
+    if (node.parentNode) {
+      node.parentNode.replaceChild(fragment, node);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Keep the native markdown visible for follow-up-only replies and hide the raw
+ * tag text in it without removing the characters from the DOM.
+ */
+function hideFollowUpTagsInNativeMessage(node) {
+  const containers = [];
+  for (const el of node.querySelectorAll(".ds-markdown")) {
+    if (el.closest(".bds-host-wrapper") || el.closest("#bds-root") || el.closest(".bds-message-overlay")) {
+      continue;
+    }
+    if (el.closest(".ds-think-content") || el.closest('div[class*="think"]')) continue;
+    containers.push(el);
+  }
+  if (containers.length === 0) return;
+
+  withObserverPaused(() => {
+    for (const container of containers) {
+      if (!FOLLOW_UP_TAG_START_RE.test(container.textContent || "")) continue;
+      let touched = false;
+      const blocks = container.querySelectorAll(
+        "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th"
+      );
+      for (const block of blocks) {
+        if (block.classList.contains("bds-followup-tag-hidden")) continue;
+        if (!FOLLOW_UP_TAG_START_RE.test(block.textContent || "")) continue;
+        if (!cleanBdsString(block.textContent || "")) {
+          block.classList.add("bds-followup-tag-hidden");
+          touched = true;
+        } else if (hideFollowUpTagRanges(block)) {
+          touched = true;
+        }
+      }
+      if (!touched && !container.querySelector(".bds-followup-tag-hidden")) {
+        hideFollowUpTagRanges(container);
+      }
+    }
+  });
+}
+
+function mountFollowUpHost(node, stateData, blocks) {
+  const followUps = (blocks || []).filter((block) => block && block.name === "follow_up");
+  if (followUps.length === 0) {
+    cleanupFollowUpHost(node, stateData);
+    return;
+  }
+  const signature = simpleHash(JSON.stringify(followUps.map((block) => ({
+    attrs: block.attrs || null,
+    content: block.content || "",
+  }))));
+  if (
+    stateData.followUpComponent &&
+    stateData.followUpSignature === signature &&
+    stateData.followUpHost?.isConnected
+  ) {
+    return;
+  }
+
+  const host = getOrCreateHost(node, "bds-followup-host");
+  if (stateData.followUpComponent) {
+    try { unmount(stateData.followUpComponent); } catch (e) { /* already unmounted */ }
+    stateData.followUpComponent = null;
+  }
+  matchNativeStyles(node, host);
+  const props = $state({
+    blocks: followUps.map((block) => ({
+      name: block.name,
+      attrs: block.attrs,
+      content: block.content,
+    })),
+  });
+  const component = mount(FollowUpHost, { target: host, props });
+  stateData.followUpComponent = component;
+  stateData.followUpHost = host;
+  stateData.followUpSignature = signature;
+}
+
+function cleanupFollowUpHost(node, stateData) {
+  if (stateData?.followUpComponent) {
+    try { unmount(stateData.followUpComponent); } catch (e) { /* already unmounted */ }
+    stateData.followUpComponent = null;
+  }
+  if (stateData) {
+    stateData.followUpHost = null;
+    stateData.followUpSignature = null;
+  }
+  removeMessageHost(node, "bds-followup-host");
 }
 
 function dispatchDeepResearchEvents(parsed, stateData) {

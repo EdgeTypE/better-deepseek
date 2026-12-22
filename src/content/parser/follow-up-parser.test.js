@@ -61,4 +61,28 @@ describe("BDS:follow_up parser", () => {
     const result = parseBdsMessage('<BDS:follow_up button="Yes"/>');
     expect(result.renderableBlocks).toHaveLength(0);
   });
+
+  it("flags follow_up-only messages as having no other control tags", () => {
+    const result = parseBdsMessage(
+      'Answer.\n\n<BDS:follow_up label="More?" query="Tell me more."/>',
+    );
+    expect(result.containsControlTags).toBe(true);
+    expect(result.hasNonFollowUpControlTags).toBe(false);
+  });
+
+  it("flags messages that mix follow_up with another control tag", () => {
+    const result = parseBdsMessage(
+      'Answer.\n<BDS:chart>{"type":"bar"}</BDS:chart>\n<BDS:follow_up label="More?" query="Tell me more."/>',
+    );
+    expect(result.containsControlTags).toBe(true);
+    expect(result.hasNonFollowUpControlTags).toBe(true);
+  });
+
+  it("does not count follow_up tags inside code blocks as control tags", () => {
+    const result = parseBdsMessage(
+      'Example:\n```xml\n<BDS:follow_up label="x" query="y"/>\n```',
+    );
+    expect(result.containsControlTags).toBe(false);
+    expect(result.hasNonFollowUpControlTags).toBe(false);
+  });
 });

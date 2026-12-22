@@ -54,6 +54,11 @@ html.dark, body.dark, .dark :root {
   pointer-events: none !important;
 }
 
+/* Paragraph that only held a <BDS:follow_up .../> tag */
+.bds-followup-tag-hidden {
+  display: none !important;
+}
+
 /* ── User Message Overlay ── */
 .bds-user-msg-overlay {
   position: absolute;
