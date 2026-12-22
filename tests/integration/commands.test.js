@@ -64,6 +64,7 @@ describe("tryExecuteRawInput", () => {
       expect(readerMocks.injectPureTextAndSend).toHaveBeenCalledWith(
         "# Search Results\n\n- Result 1",
         "/search result: test fallback",
+        { skipActivityGate: true },
       )
     })
   })
@@ -93,7 +94,7 @@ describe("tryExecuteRawInput", () => {
     const { tryExecuteRawInput } = await importExecutor()
     const result = tryExecuteRawInput("/greet")
     expect(result).toBe(true)
-    expect(readerMocks.injectPureTextAndSend).toHaveBeenCalledWith("Hello world")
+    expect(readerMocks.injectPureTextAndSend).toHaveBeenCalledWith("Hello world", "Text prompt", { skipActivityGate: true })
   })
 
   it("executes snippet command with extra text appended", async () => {
@@ -103,7 +104,11 @@ describe("tryExecuteRawInput", () => {
     const { tryExecuteRawInput } = await importExecutor()
     const result = tryExecuteRawInput('/greet with extra note')
     expect(result).toBe(true)
-    expect(readerMocks.injectPureTextAndSend).toHaveBeenCalledWith(expect.stringContaining("extra note"))
+    expect(readerMocks.injectPureTextAndSend).toHaveBeenCalledWith(
+      expect.stringContaining("extra note"),
+      "Text prompt",
+      { skipActivityGate: true },
+    )
   })
 
   it("built-in command takes priority over snippet with same name", async () => {

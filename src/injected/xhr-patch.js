@@ -9,6 +9,7 @@ import {
   findMessageIdInSse,
   isReplyStreamUrl,
 } from "./message-id.js";
+import { inspectRiskXhr } from "./risk-signal.js";
 
 /**
  * Patch XMLHttpRequest to intercept chat completion requests.
@@ -61,6 +62,17 @@ export function patchXmlHttpRequest(
     apply(target, thisArg, argArray) {
       const [body] = argArray;
       const meta = (thisArg && xhrMetaMap.get(thisArg)) || {};
+      try {
+        if (thisArg && typeof thisArg.addEventListener === "function") {
+          thisArg.addEventListener(
+            "loadend",
+            () => inspectRiskXhr(thisArg, meta.url),
+            { once: true }
+          );
+        }
+      } catch {
+        /* ignore listener errors */
+      }
       try {
         if (meta.url.includes("gator.volces.com") && typeof body === "string") {
           const rewritten = rewriteGatorBatchBody(body, state);
@@ -134,7 +146,14 @@ export function patchXmlHttpRequest(
         }
 
         if (typeof rawPromptLen === "number" && typeof mutation.payload?.prompt === "string") {
-          recordActualPromptLength(state, mutation.payload, rawPromptLen, mutation.payload.prompt.length);
+          recordActualPromptLength(
+            state,
+            mutation.payload,
+            rawPromptLen,
+            mutation.payload.prompt.length,
+            typeof payload.prompt === "string" ? payload.prompt : "",
+            mutation.payload.prompt
+          );
         }
 
         const nextBody = JSON.stringify(mutation.payload);

@@ -227,7 +227,7 @@ import { devLog } from "../../lib/dev-log.js"
         if (typeof editor.setSelectionRange === "function") editor.setSelectionRange(len, len)
         editor.focus()
       }
-    } else if (item.type === "snippet") { devLog("Cmd", "executing snippet:", item.id); injectPureTextAndSend(item.snippet.content, `/${item.id}`) }
+    } else if (item.type === "snippet") { devLog("Cmd", "executing snippet:", item.id); injectPureTextAndSend(item.snippet.content, `/${item.id}`, { skipActivityGate: true }) }
   }
 
   function handleItemClick(index) { selectedIndex = index; selectCurrent() }

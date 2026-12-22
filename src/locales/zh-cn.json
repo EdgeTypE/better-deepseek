@@ -890,6 +890,18 @@
       "description": "点击“继续”以恢复运行。",
       "continueButton": "继续"
     },
+    "riskGate": {
+      "title": "自动发送已暂停",
+      "description": {
+        "challenge": "DeepSeek 要求进行人机验证。请先在页面上完成验证，然后关闭此提示以继续。",
+        "pow": "DeepSeek 无法验证请求证明。请重新发送消息，然后关闭此提示以继续。",
+        "muted": "DeepSeek 已临时禁言此账户。在禁言结束前，自动发送将保持暂停。",
+        "banned": "DeepSeek 已暂停此账户。自动发送将保持暂停。",
+        "restricted": "DeepSeek 限制了来自此网络的访问。自动发送将保持暂停。",
+        "blocked": "DeepSeek 拦截了该请求。在关闭此提示前，自动发送将保持暂停。"
+      },
+      "dismissButton": "确定"
+    },
     "ragPreview": {
       "title": "RAG 匹配文件",
       "moreFiles": "还有 {{count}} 个文件",

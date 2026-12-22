@@ -52,7 +52,7 @@ async function executeBuiltin(cmd, args, rawArgs) {
               if (state.ui) state.ui.showToast(`Search: ${readErr.message}`);
               break;
             }
-            await injectPureTextAndSend(content, `/search result: ${rawArgs || args.join(" ")}`);
+            await injectPureTextAndSend(content, `/search result: ${rawArgs || args.join(" ")}`, { skipActivityGate: true });
           }
         }
         break
@@ -84,7 +84,7 @@ async function executeSnippet(snippet, extraText) {
     if (extraText) {
       text += `\n\n---\n*User note: ${extraText}*`
     }
-    await injectPureTextAndSend(text)
+    await injectPureTextAndSend(text, "Text prompt", { skipActivityGate: true })
   } catch (err) {
     if (state.ui) state.ui.showToast(`snippet: ${err.message}`)
   }

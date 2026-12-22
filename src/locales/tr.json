@@ -890,6 +890,18 @@
       "description": "Devam etmek için Devam Et'e tıklayın.",
       "continueButton": "Devam Et"
     },
+    "riskGate": {
+      "title": "Otomatik gönderimler duraklatıldı",
+      "description": {
+        "challenge": "DeepSeek insan doğrulaması istedi. Sayfadaki doğrulamayı tamamla, sonra devam etmek için bu bildirimi kapat.",
+        "pow": "DeepSeek istek kanıtını doğrulayamadı. Mesajı yeniden dene, sonra devam etmek için bu bildirimi kapat.",
+        "muted": "DeepSeek bu hesabı geçici olarak susturdu. Susturma bitene kadar otomatik gönderimler duraklatıldı.",
+        "banned": "DeepSeek bu hesabı askıya aldı. Otomatik gönderimler duraklatıldı.",
+        "restricted": "DeepSeek bu ağdan erişimi kısıtladı. Otomatik gönderimler duraklatıldı.",
+        "blocked": "DeepSeek isteği engelledi. Bu bildirimi kapatana kadar otomatik gönderimler duraklatıldı."
+      },
+      "dismissButton": "Tamam"
+    },
     "ragPreview": {
       "title": "RAG eşleşen dosyalar",
       "moreFiles": "+{{count}} dosya daha",

@@ -96,7 +96,7 @@ export async function performSummarize() {
     return
   }
   devLog("Handoff", "performSummarize - sending PROMPT_A")
-  const ok = await injectPureTextAndSend(PROMPT_A)
+  const ok = await injectPureTextAndSend(PROMPT_A, "Text prompt", { skipActivityGate: true })
   devLog("Handoff", "performSummarize - send result:", ok)
   if (!ok && state.ui) state.ui.showToast("Failed to send summarization prompt")
 }
@@ -109,7 +109,7 @@ export async function performCompress() {
   }
   devLog("Handoff", "performCompress - sending PROMPT_A")
   try {
-    const ok = await injectPureTextAndSend(PROMPT_A)
+    const ok = await injectPureTextAndSend(PROMPT_A, "Text prompt", { skipActivityGate: true })
     devLog("Handoff", "performCompress - send result:", ok)
     if (!ok) {
       if (state.ui) state.ui.showToast("Failed to send handoff prompt")
@@ -191,7 +191,7 @@ export function checkPendingHandoff() {
       devLog("Handoff", "checkPendingHandoff - modelType=default, skipping model switch")
     }
     for (let i = 0; i < 30; i++) {
-      const ok = await injectPureTextAndSend(full, "Context handoff")
+      const ok = await injectPureTextAndSend(full, "Context handoff", { skipActivityGate: true })
       if (ok) {
         devLog("Handoff", "checkPendingHandoff - injected successfully")
         return

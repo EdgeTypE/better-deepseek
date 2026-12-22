@@ -38,6 +38,8 @@ import { refreshRemoteConfigIfDue, DEFAULT_FETCH_INTERVAL_MS } from "../lib/remo
 import { STORAGE_KEYS, CSS_PRESETS, EMBEDDED_PRICING } from "../lib/constants.js";
 import { retainOnlyHistorySession } from "./load-all-history.js";
 import { stopVoicePlayback } from "./message-processor.svelte.js";
+import { installSendPasteHooks } from "./auto.js";
+import { installRiskGate } from "./risk-gate.js";
 // keep-awake only depends on message-processor, so importing it here leaves the
 // module evaluation order of everything above untouched.
 import { startKeepAwakeWatcher } from "./keep-awake.js";
@@ -81,6 +83,45 @@ async function refreshRemoteConfigOnAndroid() {
   }
 }
 
+/**
+ * Read the dev-logging switch from extension storage. The legacy
+ * `localStorage["bds:devlog"]` flag is migrated once and removed so the page
+ * never keeps an extension marker behind.
+ */
+async function initDevLogging() {
+  let enabled = false;
+  try {
+    if (typeof localStorage !== "undefined" && localStorage.getItem("bds:devlog") !== null) {
+      enabled = true;
+      localStorage.removeItem("bds:devlog");
+      try {
+        chrome?.storage?.local?.set?.({ bds_devlog: true });
+      } catch {
+        /* ignore */
+      }
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  try {
+    if (typeof chrome !== "undefined" && chrome.storage?.local?.get) {
+      const data = await new Promise((resolve) => {
+        try {
+          chrome.storage.local.get("bds_devlog", (result) => resolve(result || {}));
+        } catch {
+          resolve({});
+        }
+      });
+      if (data && Object.prototype.hasOwnProperty.call(data, "bds_devlog")) {
+        enabled = Boolean(data.bds_devlog);
+      }
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  setDevLogging(enabled);
+}
+
 async function init() {
   await waitForBody();
   await loadStateFromStorage();
@@ -88,9 +129,7 @@ async function init() {
     console.warn("[BDS] Android remote-config refresh failed:", error);
   });
 
-  if (typeof localStorage !== "undefined" && localStorage.getItem("bds:devlog")) {
-    setDevLogging(true);
-  }
+  await initDevLogging();
 
   applyCustomCSS(state.settings.customCSS, state.cssSnippets);
 
@@ -107,6 +146,8 @@ async function init() {
 
   injectHookScript();
   setupBridgeEvents();
+  installSendPasteHooks();
+  installRiskGate();
   mountUi();
   initDeepResearchRuntime();
   await loadDeepCodeState();

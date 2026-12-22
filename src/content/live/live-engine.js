@@ -639,7 +639,7 @@ export class LiveEngine {
     this.lastAssistantNode = this.findLatestAssistantNode();
 
     // Send prompt
-    const sent = await injectPureTextAndSend(text, "Live Voice Prompt");
+    const sent = await injectPureTextAndSend(text, "Live Voice Prompt", { skipActivityGate: true });
     if (!sent) {
       console.warn("[BDS:Live] Failed to inject prompt into chat editor");
       this.setStatus("listening");

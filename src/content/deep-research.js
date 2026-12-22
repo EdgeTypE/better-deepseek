@@ -1517,6 +1517,7 @@ export function initDeepResearchRuntime() {
     const sent = injectPureTextAndSend(
       revisionMessage,
       "Deep Research revision request",
+      { skipActivityGate: true },
     );
     // Record revision prompt for budget tracking
     recordOutgoingContext({

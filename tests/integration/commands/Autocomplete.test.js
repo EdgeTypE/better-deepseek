@@ -164,7 +164,7 @@ describe("Autocomplete", () => {
     expect(snippetItem).toBeTruthy();
     snippetItem.click();
     await flushUi();
-    expect(mockInjectText).toHaveBeenCalledWith("Hello!", "/greet");
+    expect(mockInjectText).toHaveBeenCalledWith("Hello!", "/greet", { skipActivityGate: true });
     cleanup();
   });
 });

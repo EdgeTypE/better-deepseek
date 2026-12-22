@@ -890,6 +890,18 @@
       "description": "Click Continue to resume.",
       "continueButton": "Continue"
     },
+    "riskGate": {
+      "title": "Automatic sends paused",
+      "description": {
+        "challenge": "DeepSeek asked for a human verification. Complete the check on the page, then dismiss this notice to continue.",
+        "pow": "DeepSeek could not validate the request proof. Retry the message, then dismiss this notice to continue.",
+        "muted": "DeepSeek has temporarily muted this account. Automatic sends stay paused until the mute ends.",
+        "banned": "DeepSeek suspended this account. Automatic sends stay paused.",
+        "restricted": "DeepSeek restricted access from this network. Automatic sends stay paused.",
+        "blocked": "DeepSeek blocked the request. Automatic sends stay paused until you dismiss this notice."
+      },
+      "dismissButton": "OK"
+    },
     "ragPreview": {
       "title": "RAG matched files",
       "moreFiles": "+{{count}} more files",

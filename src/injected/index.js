@@ -20,6 +20,7 @@ import {
   installInputTracker,
   patchSendBeacon,
   patchTelemetryStringify,
+  prepareMutatedPromptPreview,
 } from "./telemetry-sync.js";
 
 (function () {
@@ -40,6 +41,8 @@ import {
     // a duplicate of that map, so a name added on one side only fails silently:
     // the listener below registers on `undefined` and never fires.
     configSyncStage: "bds:config-sync-stage",
+    // Content script asks for the pre-send paste replay (see auto.js).
+    preSendPaste: "bds:pre-send-paste",
   };
 
   const SESSION_FETCH_URL = "/api/v0/chat_session/fetch_page";
@@ -47,6 +50,9 @@ import {
   const TTS_TICKET_URL = "/api/v0/auth/ticket";
 
   const CHAT_COMPLETION_PATH = "/api/v0/chat/completion";
+  // The composer converts pasted text above ~2000 chars into a file
+  // attachment, so the replayed paste stays well below that limit.
+  const MAX_REPLAY_PASTE_CHARS = 400;
 
   const injectionStore = {
     chats: [],
@@ -430,6 +436,75 @@ import {
     }));
   });
 
+  // ── Pre-send paste replay ──
+  // The composer reports how its text was produced (keydown / paste counts).
+  // Programmatic insertion and the hidden prefix would otherwise read as text
+  // that appeared with no user input, so before a send we replay the insertion
+  // as a paste of the prompt text the outgoing request will carry.
+  window.addEventListener(EVENTS.preSendPaste, (event) => {
+    let detail = event && event.detail ? event.detail : {};
+    if (typeof detail === "string") {
+      try {
+        detail = JSON.parse(detail);
+      } catch {
+        detail = {};
+      }
+    }
+    const mode = detail && detail.mode === "auto" ? "auto" : "manual";
+    try {
+      const editor = findComposerEditor();
+      if (!editor) return;
+      const raw = typeof editor.value === "string" ? editor.value : "";
+      if (!raw.trim()) return;
+      const isEdit = isEditContext(editor);
+      const preview = prepareMutatedPromptPreview(state, {
+        rawPrompt: raw,
+        sessionId: readSessionIdFromLocation(),
+        doc: document,
+        isEdit,
+      });
+      if (!preview) return;
+      if (mode === "manual" && !preview.changed) return;
+      const pasteText = raw.length > MAX_REPLAY_PASTE_CHARS
+        ? raw.slice(0, MAX_REPLAY_PASTE_CHARS)
+        : raw;
+      if (!pasteText) return;
+      if (typeof ClipboardEvent !== "function" || typeof DataTransfer !== "function") return;
+
+      const selectionStart = editor.selectionStart;
+      const selectionEnd = editor.selectionEnd;
+      try {
+        editor.focus();
+      } catch {
+        /* ignore focus errors */
+      }
+      if (typeof editor.select === "function") {
+        editor.select();
+      } else if (typeof editor.setSelectionRange === "function") {
+        editor.setSelectionRange(0, raw.length);
+      }
+      const dt = new DataTransfer();
+      dt.setData("text/plain", pasteText);
+      editor.dispatchEvent(new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: dt,
+      }));
+      // Restore the caret so a send that does not happen leaves no selection behind.
+      try {
+        if (typeof editor.setSelectionRange === "function") {
+          const start = typeof selectionStart === "number" ? selectionStart : raw.length;
+          const end = typeof selectionEnd === "number" ? selectionEnd : raw.length;
+          editor.setSelectionRange(start, end);
+        }
+      } catch {
+        /* ignore selection restore errors */
+      }
+    } catch {
+      /* never break the send */
+    }
+  });
+
   // ── Request initial config ──
   requestConfigFromContentScript();
 
@@ -441,6 +516,45 @@ import {
   patchXmlHttpRequest(state, isChatCompletionUrl, markCompletionRequestStart, markCompletionRequestEnd);
 
   // ── Helpers ──
+
+  const BDS_OWNED_SELECTOR =
+    "#bds-root, .bds-question-panel, .bds-dr-revision-panel, .bds-attach-wrapper, .bds-rag-preview, .bds-visualizer-card, .bds-preview-panel, .bds-preview-menu";
+
+  function isVisibleEditor(el) {
+    if (!el) return false;
+    if (typeof el.closest === "function" && el.closest(BDS_OWNED_SELECTOR)) return false;
+    const style =
+      typeof window.getComputedStyle === "function" ? window.getComputedStyle(el) : null;
+    if (style && (style.display === "none" || style.visibility === "hidden")) return false;
+    return true;
+  }
+
+  function getVisibleEditors() {
+    return Array.from(document.querySelectorAll("textarea")).filter(isVisibleEditor);
+  }
+
+  function findComposerEditor() {
+    const active = document.activeElement;
+    if (active && active.tagName === "TEXTAREA" && isVisibleEditor(active)) return active;
+    const editors = getVisibleEditors();
+    return editors.length ? editors[editors.length - 1] : null;
+  }
+
+  function isEditContext(editor) {
+    if (!editor) return false;
+    if (typeof editor.closest === "function" && editor.closest(".ds-message")) return true;
+    // An edit box renders next to the message while the main composer stays mounted.
+    return getVisibleEditors().length > 1;
+  }
+
+  function readSessionIdFromLocation() {
+    try {
+      const match = String(window.location.pathname || "").match(/\/a\/chat\/s\/([a-f0-9-]+)/i);
+      return match ? match[1] : "";
+    } catch {
+      return "";
+    }
+  }
 
   function requestConfigFromContentScript() {
     window.dispatchEvent(new CustomEvent(EVENTS.requestConfig));

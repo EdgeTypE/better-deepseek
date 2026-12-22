@@ -67,7 +67,8 @@ describe("pending-context-prompt", () => {
     expect(chrome.storage.local.remove).toHaveBeenCalledWith("bds_pending_context_prompt");
     expect(injectPureTextAndSend).toHaveBeenCalledWith(
       "Valid prompt to send",
-      "Context menu prompt"
+      "Context menu prompt",
+      { skipActivityGate: true }
     );
   });
 

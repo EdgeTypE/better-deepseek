@@ -1,9 +1,9 @@
 let enabled = false
 
 /**
- * Enable dev logging from the browser console:
- *   localStorage.setItem("bds:devlog", "true")   → enable
- *   localStorage.removeItem("bds:devlog")         → disable (after refresh)
+ * Enable dev logging from the extension context (not page localStorage):
+ *   chrome.storage.local.set({ bds_devlog: true })   → enable
+ *   chrome.storage.local.remove("bds_devlog")        → disable (after refresh)
  *
  * Refresh the page after changing the value.
  */

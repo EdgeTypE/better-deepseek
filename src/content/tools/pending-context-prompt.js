@@ -61,7 +61,7 @@ export async function checkPendingContextPrompt() {
 
     // Poll until editor is available and message is sent
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      const ok = await injectPureTextAndSend(promptText, "Context menu prompt");
+      const ok = await injectPureTextAndSend(promptText, "Context menu prompt", { skipActivityGate: true });
       if (ok) {
         devLog("ContextMenu", `Prompt sent successfully on attempt ${attempt + 1}`);
         return;

@@ -7,6 +7,7 @@
 
 import { isSystemGenerating } from "./message-processor.svelte.js";
 import { injectPureTextAndSend } from "./auto.js";
+import { isRiskBlocked } from "./risk-gate.js";
 import { makeId } from "../lib/utils/helpers.js";
 import { devLog } from "../lib/dev-log.js";
 
@@ -86,6 +87,7 @@ export function reorderQueue(fromIndex, toIndex) {
 export async function processQueue() {
   if (isProcessing) return;
   if (queueState.items.length === 0) return;
+  if (isRiskBlocked()) return;
 
   const generating = isSystemGenerating();
   if (generating) {

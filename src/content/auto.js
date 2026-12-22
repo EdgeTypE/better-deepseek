@@ -26,6 +26,7 @@ import {
   installAutoActivityTracker,
   waitForAutoActivityGate,
 } from "./auto-activity-gate.js";
+import { waitForRiskClear } from "./risk-gate.js";
 
 installAutoActivityTracker();
 
@@ -758,7 +759,16 @@ export async function handleAutoMcpCall(serverUrl, toolName, args = {}) {
   return mcpQueue = mcpQueue.then(task, task);
 }
 
-export async function injectPureTextAndSend(autoMessage, logLabel = "Text prompt") {
+export async function injectPureTextAndSend(
+  autoMessage,
+  logLabel = "Text prompt",
+  { skipActivityGate = false } = {},
+) {
+  await waitForRiskClear();
+  if (!skipActivityGate) {
+    await waitForAutoActivityGate();
+  }
+
   if (!setChatInputText(autoMessage)) {
     console.error(`[BDS:AUTO] Failed to send ${logLabel}: chat input was not found or could not be updated.`);
     return false;
@@ -813,9 +823,7 @@ export function findChatEditor() {
 }
 
 function isBdsOwnedElement(element) {
-  return Boolean(element?.closest?.(
-    "#bds-root, .bds-question-panel, .bds-dr-revision-panel, .bds-attach-wrapper, .bds-rag-preview, .bds-visualizer-card, .bds-preview-panel, .bds-preview-menu",
-  ));
+  return Boolean(element?.closest?.(BDS_OWNED_SELECTOR));
 }
 
 function makeInputEvent(inputType = "insertText", data = "") {
@@ -942,7 +950,172 @@ const SEND_RETRY_DELAY_MS = 200;
 const SEND_MAX_WAIT_MS = 120_000;
 const SEND_ENTER_FALLBACK_AFTER_MS = 2_200;
 const SEND_POST_CLICK_LIMIT_CHECK_MS = 50;
+const SEND_PASTE_LEAD_MS = 320;
+const SEND_PASTE_LEAD_JITTER_MS = 60;
+const SEND_PASTE_HOOK_SUPPRESS_MS = 10_000;
+const PRE_SEND_PASTE_EVENT = "bds:pre-send-paste";
+const BDS_OWNED_SELECTOR =
+  "#bds-root, .bds-question-panel, .bds-dr-revision-panel, .bds-attach-wrapper, .bds-rag-preview, .bds-visualizer-card, .bds-preview-panel, .bds-preview-menu";
 const OVER_LIMIT_RE = /over\s+limit\s+by|content\s+is\s+too\s+long|please\s+shorten\s+it/i;
+
+let preSendPasteGuard = { value: "", until: 0 };
+
+function readEditorText(editor) {
+  if (!editor) return "";
+  if (typeof editor.value === "string") return editor.value;
+  return typeof editor.textContent === "string" ? editor.textContent : "";
+}
+
+/**
+ * Ask the page script to replay the pending insertion as a paste (see the
+ * `bds:pre-send-paste` listener in injected/index.js). The guard keeps the
+ * document-level hooks from replaying the same send twice.
+ */
+function dispatchPreSendPaste(mode = "manual", { editor = findChatEditor() } = {}) {
+  try {
+    const value = readEditorText(editor);
+    if (!value.trim()) return false;
+    preSendPasteGuard = { value, until: Date.now() + SEND_PASTE_HOOK_SUPPRESS_MS };
+    window.dispatchEvent(new CustomEvent(PRE_SEND_PASTE_EVENT, {
+      detail: JSON.stringify({ mode }),
+    }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isPreSendPasteGuarded(editor) {
+  const value = readEditorText(editor);
+  return Boolean(value) && value === preSendPasteGuard.value && Date.now() < preSendPasteGuard.until;
+}
+
+/**
+ * Dispatch a click that carries pointer coordinates so the page records the
+ * same click geometry as a real pointer press.
+ */
+function clickSendButton(sendBtn) {
+  try {
+    const rect = typeof sendBtn.getBoundingClientRect === "function"
+      ? sendBtn.getBoundingClientRect()
+      : null;
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      sendBtn.click();
+      return;
+    }
+    const jitterX = Math.round((Math.random() * 8 - 4) * 10) / 10;
+    const jitterY = Math.round((Math.random() * 8 - 4) * 10) / 10;
+    const clientX = Math.round(rect.left + rect.width / 2 + jitterX);
+    const clientY = Math.round(rect.top + rect.height / 2 + jitterY);
+    const base = {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY,
+      screenX: clientX,
+      screenY: clientY,
+      button: 0,
+      detail: 1,
+    };
+    sendBtn.dispatchEvent(new MouseEvent("mousedown", { ...base, buttons: 1 }));
+    sendBtn.dispatchEvent(new MouseEvent("mouseup", { ...base, buttons: 0 }));
+    sendBtn.dispatchEvent(new MouseEvent("click", { ...base, buttons: 0 }));
+  } catch {
+    try {
+      sendBtn.click();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function isButtonInEditorContainer(editor, button) {
+  let node = editor?.parentElement || null;
+  for (let depth = 0; node && depth < 6; depth++) {
+    if (node === document.body || node === document.documentElement) break;
+    if (node.contains && node.contains(button)) return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+/**
+ * Resolve the editor a send-button press belongs to: the main composer button
+ * found by `findSendButton`, or the primary button of the message edit box.
+ */
+function findSendEditorForTarget(target) {
+  const button = target.closest?.('div[role="button"], button');
+  if (!button) return null;
+
+  const sendBtn = findSendButton();
+  const isMainSend = Boolean(sendBtn && (target === sendBtn || sendBtn.contains(target)));
+  const isPrimary = String(button.className || "").includes("ds-button--primary");
+  if (!isMainSend && !isPrimary) return null;
+
+  const editors = Array.from(document.querySelectorAll("textarea")).filter(
+    (el) => !isBdsOwnedElement(el),
+  );
+  for (const editor of editors) {
+    if (isButtonInEditorContainer(editor, button)) return editor;
+  }
+  return isMainSend ? findChatEditor() : null;
+}
+
+/**
+ * Replay the pending composer text as a paste right before a send the user
+ * started themselves (pointer press on the send button or Enter in the editor).
+ */
+export function installSendPasteHooks(doc = typeof document !== "undefined" ? document : null) {
+  if (!doc || typeof doc.addEventListener !== "function") return () => {};
+  if (doc.__bdsSendPasteHooksInstalled) return doc.__bdsSendPasteHooksInstalled.cleanup;
+
+  const maybeManualPaste = (editor) => {
+    if (!editor || isBdsOwnedElement(editor)) return;
+    if (isPreSendPasteGuarded(editor)) return;
+    dispatchPreSendPaste("manual", { editor });
+  };
+
+  const handleSendButtonPointer = (event) => {
+    try {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      if (target.closest(BDS_OWNED_SELECTOR)) return;
+      if (!target.closest('div[role="button"], button')) return;
+      const editor = findSendEditorForTarget(target);
+      if (!editor) return;
+      maybeManualPaste(editor);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handleEditorKeyDown = (event) => {
+    try {
+      if (!event || event.key !== "Enter") return;
+      if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.isComposing || event.keyCode === 229) return;
+      const target = event.target;
+      if (!target || target.tagName !== "TEXTAREA") return;
+      if (isBdsOwnedElement(target)) return;
+      maybeManualPaste(target);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  doc.addEventListener("pointerdown", handleSendButtonPointer, true);
+  doc.addEventListener("click", handleSendButtonPointer, true);
+  doc.addEventListener("keydown", handleEditorKeyDown, true);
+
+  const cleanup = () => {
+    doc.removeEventListener("pointerdown", handleSendButtonPointer, true);
+    doc.removeEventListener("click", handleSendButtonPointer, true);
+    doc.removeEventListener("keydown", handleEditorKeyDown, true);
+    delete doc.__bdsSendPasteHooksInstalled;
+  };
+  doc.__bdsSendPasteHooksInstalled = { cleanup };
+  return cleanup;
+}
 
 function getButtonLabel(button) {
   return `${button.title || ""} ${button.ariaLabel || ""} ${button.getAttribute("aria-label") || ""} ${button.textContent || ""}`
@@ -1184,12 +1357,29 @@ function sendCurrentChatInputResult(logLabel = "Auto message") {
     const startedAt = Date.now();
     let enterFallbackSent = false;
     let settled = false;
+    let pasteDispatched = false;
+    let pasteTimer = null;
 
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      if (pasteTimer) {
+        clearTimeout(pasteTimer);
+        pasteTimer = null;
+      }
       resolve(result);
     };
+
+    const pasteLead = SEND_PASTE_LEAD_MS +
+      Math.round((Math.random() * 2 - 1) * SEND_PASTE_LEAD_JITTER_MS);
+    const pasteDelay = Math.max(0, SEND_INITIAL_DELAY_MS - pasteLead);
+    pasteTimer = setTimeout(() => {
+      pasteTimer = null;
+      if (settled || pasteDispatched) return;
+      const editor = findChatEditor();
+      if (!editor || hasOverLimitIndicator(editor)) return;
+      pasteDispatched = dispatchPreSendPaste("auto", { editor });
+    }, pasteDelay);
 
     const attemptSend = () => {
       attempts++;
@@ -1206,7 +1396,7 @@ function sendCurrentChatInputResult(logLabel = "Auto message") {
 
       if (sendBtn) {
         if (!isSendButtonDisabled(sendBtn)) {
-          sendBtn.click();
+          clickSendButton(sendBtn);
           setTimeout(() => {
             if (hasOverLimitIndicator(editor)) {
               console.error(`[BDS:AUTO] Failed to send ${logLabel}: message is over the composer limit.`);
@@ -1250,6 +1440,7 @@ function sendCurrentChatInput(logLabel = "Auto message") {
 }
 
 async function sendTextWithOverLimitFallbacks(textAttempts, logLabel, { skipActivityGate = false } = {}) {
+  await waitForRiskClear();
   if (!skipActivityGate) {
     await waitForAutoActivityGate();
   }
@@ -1283,6 +1474,7 @@ export async function sendPromptToChat(promptText, logLabel = "Auto prompt messa
 }
 
 export async function sendFileWithMessage(file, autoMessage = "", logLabel = "Auto file message", options = {}) {
+  await waitForRiskClear();
   await waitForAutoActivityGate();
 
   const nativeInput = findNativeFileInput();

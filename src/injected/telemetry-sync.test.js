@@ -5,6 +5,7 @@ import {
   installInputTracker,
   patchSendBeacon,
   patchTelemetryStringify,
+  prepareMutatedPromptPreview,
   recordActualPromptLength,
   recordComposerText,
   rewriteGatorBatchBody,
@@ -581,6 +582,208 @@ describe("telemetry-sync", () => {
 
     expect(realPayload.prompt).not.toContain("SYSTEM_INSTRUCTIONS");
     expect(sendClickParsed.event_params.prompt_length).toBe(realPayload.prompt.length);
+
+    restore();
+  });
+
+  it("stages a pre-send preview and aligns composeSummary char counts with the wire prompt", () => {
+    const state = makeState();
+    const restore = patchTelemetryStringify(state, JSON, document);
+
+    const rawPrompt = "Merhaba dunya";
+    const preview = prepareMutatedPromptPreview(state, {
+      rawPrompt,
+      sessionId: "sess-compose",
+      doc: document,
+    });
+    expect(preview.changed).toBe(true);
+    expect(preview.mutatedPrompt).toContain("SYSTEM_INSTRUCTIONS");
+    const wireChars = Array.from(preview.mutatedPrompt).length;
+
+    // The replayed paste carries only a small slice of the composer text.
+    const paste = JSON.parse(
+      JSON.stringify({
+        event_name: "input_text_paste",
+        event_params: {
+          chat_session_id: "sess-compose",
+          model_type: "default",
+          is_edit_mode: 0,
+          paste_text_length: rawPrompt.length,
+          prompt_length_before: rawPrompt.length,
+          prompt_length_after: rawPrompt.length,
+        },
+      })
+    );
+    expect(paste.event_params.paste_text_length).toBe(wireChars);
+    expect(paste.event_params.prompt_length_after).toBe(preview.mutatedPrompt.length);
+    expect(paste.event_params.prompt_length_before).toBe(rawPrompt.length);
+
+    const sendClick = JSON.parse(
+      JSON.stringify({
+        event_name: "send_button_click",
+        event_params: {
+          chat_session_id: "sess-compose",
+          model_type: "default",
+          is_edit_mode: 0,
+          prompt_length: rawPrompt.length,
+        },
+      })
+    );
+    const compose = JSON.parse(
+      JSON.stringify({
+        event_name: "composeSummary",
+        event_params: {
+          char_count: rawPrompt.length,
+          cjk_count: 0,
+          keydown_count: 0,
+          paste_char_count: rawPrompt.length,
+          ime_segment_count: 0,
+          writing_ms: 1200,
+        },
+      })
+    );
+    const completion = JSON.parse(
+      JSON.stringify({
+        event_name: "chatCompletionApi",
+        event_params: {
+          scene: "completion",
+          chatSessionId: "sess-compose",
+          modelType: "default",
+          promptLength: rawPrompt.length,
+        },
+      })
+    );
+
+    expect(sendClick.event_params.prompt_length).toBe(preview.mutatedPrompt.length);
+    expect(completion.event_params.promptLength).toBe(preview.mutatedPrompt.length);
+    expect(compose.event_params.char_count).toBe(wireChars);
+    expect(compose.event_params.paste_char_count).toBe(wireChars);
+
+    const realPayload = {
+      chat_session_id: "sess-compose",
+      parent_message_id: null,
+      model_type: "default",
+      prompt: rawPrompt,
+    };
+    const now = consumePreparedTimestamp(realPayload, state);
+    mutatePayload(realPayload, state, { now });
+    expect(realPayload.prompt).toBe(preview.mutatedPrompt);
+    expect(compose.event_params.char_count).toBe(Array.from(realPayload.prompt).length);
+
+    recordActualPromptLength(
+      state,
+      realPayload,
+      rawPrompt.length,
+      realPayload.prompt.length,
+      rawPrompt,
+      realPayload.prompt
+    );
+    const gatorBody = JSON.stringify([
+      {
+        events: [
+          {
+            event: "composeSummary",
+            params: JSON.stringify({
+              ds_char_count: rawPrompt.length,
+              ds_cjk_count: 0,
+              ds_paste_char_count: rawPrompt.length,
+            }),
+          },
+          {
+            event: "input_text_paste",
+            params: JSON.stringify({
+              ds_chat_session_id: "sess-compose",
+              ds_paste_text_length: rawPrompt.length,
+              ds_prompt_length_before: rawPrompt.length,
+              ds_prompt_length_after: rawPrompt.length,
+            }),
+          },
+        ],
+      },
+    ]);
+    const rewritten = JSON.parse(rewriteGatorBatchBody(gatorBody, state));
+    const params = JSON.parse(rewritten[0].events[0].params);
+    expect(params.ds_char_count).toBe(wireChars);
+    expect(params.ds_paste_char_count).toBe(wireChars);
+    const pasteParams = JSON.parse(rewritten[0].events[1].params);
+    expect(pasteParams.ds_paste_text_length).toBe(wireChars);
+    expect(pasteParams.ds_prompt_length_after).toBe(realPayload.prompt.length);
+    expect(pasteParams.ds_prompt_length_before).toBe(rawPrompt.length);
+
+    restore();
+  });
+
+  it("keeps composeSummary untouched when the send carries no injected prefix", () => {
+    for (let i = 0; i < 2; i++) {
+      const u = document.createElement("div");
+      u.className = "ds-message";
+      u.textContent = `U${i}`;
+      const a = document.createElement("div");
+      a.className = "ds-message";
+      const md = document.createElement("div");
+      md.className = "ds-markdown";
+      md.textContent = `A${i}`;
+      a.appendChild(md);
+      document.body.append(u, a);
+    }
+
+    const state = makeState({ systemPrompt: "" });
+    state.pendingQuoteContext = null;
+    const restore = patchTelemetryStringify(state, JSON, document);
+    const rawPrompt = "Later turn";
+
+    const preview = prepareMutatedPromptPreview(state, {
+      rawPrompt,
+      sessionId: "sess-no-prefix",
+      doc: document,
+    });
+    expect(preview.changed).toBe(false);
+    expect(preview.mutatedPrompt).toBe(rawPrompt);
+
+    const compose = JSON.parse(
+      JSON.stringify({
+        event_name: "composeSummary",
+        event_params: {
+          char_count: rawPrompt.length,
+          cjk_count: 0,
+          keydown_count: rawPrompt.length,
+          paste_char_count: 0,
+        },
+      })
+    );
+    expect(compose.event_params.char_count).toBe(rawPrompt.length);
+
+    restore();
+  });
+
+  it("counts Han characters added by the injected prefix in composeSummary", () => {
+    const state = makeState({ systemPrompt: "系统提示词" });
+    const restore = patchTelemetryStringify(state, JSON, document);
+    const rawPrompt = "hello";
+
+    const preview = prepareMutatedPromptPreview(state, {
+      rawPrompt,
+      sessionId: "sess-cjk",
+      doc: document,
+    });
+    expect(preview.changed).toBe(true);
+
+    const compose = JSON.parse(
+      JSON.stringify({
+        event_name: "composeSummary",
+        event_params: {
+          char_count: rawPrompt.length,
+          cjk_count: 0,
+          keydown_count: 5,
+          paste_char_count: 0,
+        },
+      })
+    );
+    const wire = Array.from(preview.mutatedPrompt);
+    expect(compose.event_params.char_count).toBe(wire.length);
+    expect(compose.event_params.cjk_count).toBe(
+      wire.filter((ch) => /\p{Script=Han}/u.test(ch)).length
+    );
 
     restore();
   });

@@ -99,7 +99,7 @@ export async function exportSettingsToChat(options = {}) {
 
   stageConfigSyncBlock(block);
   const messageText = t("configSync.messageText");
-  const sent = await injectPureTextAndSend(messageText, "Settings transfer");
+  const sent = await injectPureTextAndSend(messageText, "Settings transfer", { skipActivityGate: true });
 
   if (!sent) {
     // Nothing left the composer, so the block must not ride along with the

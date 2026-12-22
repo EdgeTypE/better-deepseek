@@ -72,6 +72,7 @@ describe("Deep Research runtime events", () => {
     expect(autoMocks.injectPureTextAndSend).toHaveBeenCalledWith(
       expect.stringContaining("Revision requested for run run-revise"),
       "Deep Research revision request",
+      { skipActivityGate: true },
     );
     const prompt = autoMocks.injectPureTextAndSend.mock.calls[0][0];
     expect(prompt).toContain("Add warranty and seller reputation checks.");

@@ -11,6 +11,18 @@ import {
 const MAX_RECENT_INPUTS = 6;
 const INPUT_TTL_MS = 60_000;
 const RECORD_TTL_MS = 60_000;
+const HAN_RE = /\p{Script=Han}/gu;
+
+function countCodePoints(text) {
+  if (typeof text !== "string" || !text) return 0;
+  return Array.from(text).length;
+}
+
+function countHan(text) {
+  if (typeof text !== "string" || !text) return 0;
+  const matches = text.match(HAN_RE);
+  return matches ? matches.length : 0;
+}
 
 function ensureSyncState(state) {
   if (!state._telemetrySync) {
@@ -18,6 +30,7 @@ function ensureSyncState(state) {
       recentInputs: [],
       preparedBySession: new Map(),
       actualBySession: new Map(),
+      lastPrepared: null,
     };
   }
   return state._telemetrySync;
@@ -246,6 +259,57 @@ function extractTelemetryPromptSpec(value) {
   return null;
 }
 
+/**
+ * Run the mutation preview for a composer prompt and stage the result for the
+ * telemetry sync and for the outgoing request (shared `now` keeps the injected
+ * date text identical).
+ *
+ * @param {object} sync
+ * @param {object} state
+ * @param {{ rawPrompt: string, sessionId: string, doc: Document|null, now: Date, previewPrompt?: string, isEdit?: boolean }} options
+ * @returns {object|null} staged entry
+ */
+function stagePreparedPreview(sync, state, { rawPrompt, sessionId, doc, now, previewPrompt, isEdit = false, messageId = undefined }) {
+  const previewInput = typeof previewPrompt === "string" ? previewPrompt : rawPrompt;
+  const spec = {
+    lengthField: "promptLength",
+    expectedLen: rawPrompt.length,
+    sessionId,
+    modelType: "",
+    isEdit,
+    messageId,
+  };
+  const turn = resolveTelemetryTurnContext(spec, sessionId || "default", state, doc);
+
+  const previewPayload = {
+    chat_session_id: sessionId || "default",
+    prompt: previewInput,
+    model_type: "",
+    message_id: turn.messageId,
+    parent_message_id: turn.parentMessageId,
+  };
+
+  const result = mutatePayload(previewPayload, state, { preview: true, now });
+  if (!result.changed || typeof previewPayload.prompt !== "string") return null;
+
+  const mutatedPrompt = previewPayload.prompt;
+  const entry = {
+    rawPrompt,
+    rawCharCount: countCodePoints(rawPrompt),
+    mutatedLength: mutatedPrompt.length,
+    mutatedCharCount: countCodePoints(mutatedPrompt),
+    deltaChars: countCodePoints(mutatedPrompt) - countCodePoints(previewInput),
+    deltaCjk: countHan(mutatedPrompt) - countHan(previewInput),
+    mutatedPrompt,
+    now,
+    ts: now.getTime(),
+    isFirst: turn.isFirst,
+  };
+  sync.preparedBySession.set(sessionId, entry);
+  sync.lastPrepared = entry;
+  return entry;
+}
+
 /** Compute the transformed prompt length and stage its timestamp for XHR reuse. */
 export function computeMutatedPromptLengthForTelemetry(
   eventParams,
@@ -275,28 +339,179 @@ export function computeMutatedPromptLengthForTelemetry(
   const rawPrompt = findMatchingComposerText(state, expectedLen, now.getTime());
   if (typeof rawPrompt !== "string") return null;
 
-  const turn = resolveTelemetryTurnContext(spec, sessionId || "default", state, doc);
-
-  const previewPayload = {
-    chat_session_id: sessionId || "default",
-    prompt: rawPrompt,
-    model_type: spec.modelType || "",
-    message_id: turn.messageId,
-    parent_message_id: turn.parentMessageId,
-  };
-
-  const result = mutatePayload(previewPayload, state, { preview: true, now });
-  if (!result.changed || typeof previewPayload.prompt !== "string") return null;
-
-  const mutatedLength = previewPayload.prompt.length;
-  sync.preparedBySession.set(sessionId, {
+  const entry = stagePreparedPreview(sync, state, {
     rawPrompt,
-    mutatedLength,
+    sessionId,
+    doc,
     now,
-    ts: now.getTime(),
-    isFirst: turn.isFirst,
+    isEdit: Boolean(spec.isEdit),
+    messageId: spec.messageId,
   });
-  return mutatedLength;
+  if (!entry) return null;
+  return entry.mutatedLength;
+}
+
+/**
+ * Stage a mutation preview for the text currently in the composer and return
+ * the prompt text the outgoing request will carry. Used right before a send so
+ * the client-side writing summary (paste/char counts) matches the wire prompt.
+ *
+ * @param {object} state
+ * @param {{ rawPrompt: string, sessionId?: string, doc?: Document|null, now?: Date, isEdit?: boolean }} options
+ * @returns {{ changed: boolean, mutatedPrompt: string, entry: object|null }|null}
+ */
+export function prepareMutatedPromptPreview(
+  state,
+  { rawPrompt, sessionId = "", doc = typeof document !== "undefined" ? document : null, now = new Date(), isEdit = false } = {}
+) {
+  if (typeof rawPrompt !== "string" || !rawPrompt) return null;
+  const sync = ensureSyncState(state);
+  const trimmed = rawPrompt.trim();
+  const previewPrompt = trimmed || rawPrompt;
+
+  const existing = sync.preparedBySession.get(sessionId);
+  if (
+    existing &&
+    existing.isEdit === Boolean(isEdit) &&
+    now.getTime() - existing.ts <= RECORD_TTL_MS &&
+    existing.rawPrompt === rawPrompt &&
+    typeof existing.mutatedPrompt === "string"
+  ) {
+    return {
+      changed: existing.mutatedPrompt !== previewPrompt,
+      mutatedPrompt: existing.mutatedPrompt,
+      entry: existing,
+    };
+  }
+
+  const entry = stagePreparedPreview(sync, state, {
+    rawPrompt,
+    sessionId,
+    doc,
+    now,
+    previewPrompt,
+    isEdit,
+  });
+  if (!entry) {
+    return { changed: false, mutatedPrompt: rawPrompt, entry: null };
+  }
+  return {
+    changed: entry.mutatedPrompt !== previewPrompt,
+    mutatedPrompt: entry.mutatedPrompt,
+    entry,
+  };
+}
+
+function findPreparedEntryForCompose(sync, rawCharCount, nowMs) {
+  const candidates = [];
+  if (sync.lastPrepared) candidates.push(sync.lastPrepared);
+  for (const entry of sync.preparedBySession.values()) candidates.push(entry);
+  for (const list of sync.actualBySession.values()) {
+    for (const entry of list) candidates.push(entry);
+  }
+
+  let best = null;
+  for (const entry of candidates) {
+    if (!entry || typeof entry !== "object") continue;
+    if (typeof entry.deltaChars !== "number") continue;
+    if (nowMs - entry.ts > RECORD_TTL_MS) continue;
+    const entryRawChars =
+      typeof entry.rawCharCount === "number"
+        ? entry.rawCharCount
+        : typeof entry.rawPrompt === "string"
+          ? countCodePoints(entry.rawPrompt)
+          : null;
+    if (entryRawChars !== rawCharCount) continue;
+    if (!best || entry.ts > best.ts) best = entry;
+  }
+  return best;
+}
+
+/**
+ * Compute the delta to apply to a `composeSummary` payload so its character
+ * counts describe the prompt that actually goes over the wire.
+ *
+ * @param {object} state
+ * @param {object} eventParams
+ * @param {number} [nowMs]
+ * @returns {{ charCount: number, cjkCount: number|null, pasteCharCount: number|null }|null}
+ */
+export function computeComposeSummaryPatch(state, eventParams, nowMs = Date.now()) {
+  if (!eventParams || typeof eventParams !== "object") return null;
+  const rawCharCount = eventParams.char_count;
+  if (typeof rawCharCount !== "number") return null;
+  const sync = ensureSyncState(state);
+  const entry = findPreparedEntryForCompose(sync, rawCharCount, nowMs);
+  if (!entry) return null;
+  const charCount = rawCharCount + entry.deltaChars;
+  const cjkCount =
+    typeof eventParams.cjk_count === "number" && typeof entry.deltaCjk === "number"
+      ? eventParams.cjk_count + entry.deltaCjk
+      : null;
+  // The replayed paste only carries a capped slice of the composer text, so a
+  // recorded paste stands for the whole prompt that went over the wire.
+  const pasteCharCount =
+    typeof eventParams.paste_char_count === "number" &&
+    eventParams.paste_char_count > 0 &&
+    typeof entry.mutatedCharCount === "number"
+      ? entry.mutatedCharCount
+      : null;
+  if (
+    charCount === rawCharCount &&
+    (cjkCount === null || cjkCount === eventParams.cjk_count) &&
+    pasteCharCount === null
+  ) {
+    return null;
+  }
+  return { charCount, cjkCount, pasteCharCount };
+}
+
+function findEntryBySession(sync, sessionId, nowMs) {
+  const fresh = (entry) =>
+    entry &&
+    typeof entry === "object" &&
+    typeof entry.deltaChars === "number" &&
+    typeof entry.mutatedCharCount === "number" &&
+    typeof entry.mutatedLength === "number" &&
+    nowMs - entry.ts <= RECORD_TTL_MS;
+
+  const staged = sync.preparedBySession.get(sessionId);
+  if (fresh(staged)) return staged;
+
+  const actualList = sync.actualBySession.get(sessionId);
+  if (actualList && actualList.length > 0) {
+    for (let i = actualList.length - 1; i >= 0; i--) {
+      if (fresh(actualList[i])) return actualList[i];
+    }
+  }
+
+  if (!sessionId && fresh(sync.lastPrepared)) return sync.lastPrepared;
+  return null;
+}
+
+/**
+ * Align an `input_text_paste` payload with the prompt that goes over the wire.
+ *
+ * @param {object} state
+ * @param {object} eventParams
+ * @param {number} [nowMs]
+ * @returns {{ pasteTextLength: number, promptLengthAfter: number }|null}
+ */
+export function computeInputTextPastePatch(state, eventParams, nowMs = Date.now()) {
+  if (!eventParams || typeof eventParams !== "object") return null;
+  if (typeof eventParams.paste_text_length !== "number") return null;
+  const sessionId =
+    typeof eventParams.chat_session_id === "string" ? eventParams.chat_session_id : "";
+  const sync = ensureSyncState(state);
+  const entry = findEntryBySession(sync, sessionId, nowMs);
+  if (!entry) return null;
+  const pasteTextLength = entry.mutatedCharCount;
+  const promptLengthAfter = entry.mutatedLength;
+  const afterChanged =
+    typeof eventParams.prompt_length_after !== "number" ||
+    eventParams.prompt_length_after !== promptLengthAfter;
+  if (eventParams.paste_text_length === pasteTextLength && !afterChanged) return null;
+  return { pasteTextLength, promptLengthAfter };
 }
 
 /**
@@ -333,14 +548,28 @@ export function consumePreparedTimestamp(payload, state) {
 }
 
 /** Record raw -> transformed prompt lengths for queued event batches. */
-export function recordActualPromptLength(state, payload, rawLength, mutatedLength) {
+export function recordActualPromptLength(
+  state,
+  payload,
+  rawLength,
+  mutatedLength,
+  rawText = "",
+  mutatedText = ""
+) {
   if (typeof rawLength !== "number" || typeof mutatedLength !== "number") return;
   const sync = ensureSyncState(state);
   const sessionId = resolveConversationId(payload || {});
   const list = sync.actualBySession.get(sessionId) || [];
   const nowMs = Date.now();
   pruneOld(list, RECORD_TTL_MS, nowMs);
-  list.push({ rawLength, mutatedLength, ts: nowMs });
+  const record = { rawLength, mutatedLength, ts: nowMs };
+  if (typeof rawText === "string" && typeof mutatedText === "string" && mutatedText) {
+    record.rawCharCount = countCodePoints(rawText);
+    record.mutatedCharCount = countCodePoints(mutatedText);
+    record.deltaChars = countCodePoints(mutatedText) - countCodePoints(rawText);
+    record.deltaCjk = countHan(mutatedText) - countHan(rawText);
+  }
+  list.push(record);
   if (list.length > MAX_RECENT_INPUTS) list.shift();
   sync.actualBySession.set(sessionId, list);
 }
@@ -398,6 +627,36 @@ export function patchTelemetryStringify(
   const proxied = new Proxy(originalStringify, {
     apply(target, thisArg, argArray) {
       const value = argArray[0];
+      if (value && typeof value === "object" && value.event_name === "composeSummary") {
+        try {
+          const patch = computeComposeSummaryPatch(state, value.event_params);
+          if (patch) {
+            const nextParams = { ...value.event_params, char_count: patch.charCount };
+            if (patch.cjkCount !== null) nextParams.cjk_count = patch.cjkCount;
+            if (patch.pasteCharCount !== null) nextParams.paste_char_count = patch.pasteCharCount;
+            const cloned = { ...value, event_params: nextParams };
+            return Reflect.apply(target, thisArg, [cloned, ...argArray.slice(1)]);
+          }
+        } catch {
+          /* never break app serialization */
+        }
+      }
+      if (value && typeof value === "object" && value.event_name === "input_text_paste") {
+        try {
+          const patch = computeInputTextPastePatch(state, value.event_params);
+          if (patch) {
+            const nextParams = {
+              ...value.event_params,
+              paste_text_length: patch.pasteTextLength,
+              prompt_length_after: patch.promptLengthAfter,
+            };
+            const cloned = { ...value, event_params: nextParams };
+            return Reflect.apply(target, thisArg, [cloned, ...argArray.slice(1)]);
+          }
+        } catch {
+          /* never break app serialization */
+        }
+      }
       const spec = extractTelemetryPromptSpec(value);
       if (spec) {
         try {
@@ -450,7 +709,10 @@ function resolveBatchSessionId(events) {
 export function rewriteGatorBatchBody(bodyText, state) {
   if (
     typeof bodyText !== "string" ||
-    (!bodyText.includes("chatCompletionApi") && !bodyText.includes("send_button_click"))
+    (!bodyText.includes("chatCompletionApi") &&
+      !bodyText.includes("send_button_click") &&
+      !bodyText.includes("composeSummary") &&
+      !bodyText.includes("input_text_paste"))
   ) {
     return bodyText;
   }
@@ -467,10 +729,55 @@ export function rewriteGatorBatchBody(bodyText, state) {
         if (!ev || typeof ev.params !== "string") continue;
         const isCompletion = ev.event === "chatCompletionApi";
         const isSendClick = ev.event === "send_button_click";
-        if (!isCompletion && !isSendClick) continue;
+        const isComposeSummary = ev.event === "composeSummary";
+        const isInputTextPaste = ev.event === "input_text_paste";
+        if (!isCompletion && !isSendClick && !isComposeSummary && !isInputTextPaste) continue;
 
         try {
           const params = JSON.parse(ev.params);
+          if (isComposeSummary) {
+            const patch = computeComposeSummaryPatch(state, {
+              char_count: params.ds_char_count,
+              cjk_count: params.ds_cjk_count,
+              paste_char_count: params.ds_paste_char_count,
+            });
+            if (patch) {
+              params.ds_char_count = patch.charCount;
+              if (patch.cjkCount !== null && typeof params.ds_cjk_count === "number") {
+                params.ds_cjk_count = patch.cjkCount;
+              }
+              if (
+                patch.pasteCharCount !== null &&
+                typeof params.ds_paste_char_count === "number"
+              ) {
+                params.ds_paste_char_count = patch.pasteCharCount;
+              }
+              ev.params = JSON.stringify(params);
+              modified = true;
+            }
+            continue;
+          }
+
+          if (isInputTextPaste) {
+            const patch = computeInputTextPastePatch(state, {
+              chat_session_id:
+                typeof params.ds_chat_session_id === "string"
+                  ? params.ds_chat_session_id
+                  : fallbackSessionId,
+              paste_text_length: params.ds_paste_text_length,
+              prompt_length_after: params.ds_prompt_length_after,
+            });
+            if (patch) {
+              params.ds_paste_text_length = patch.pasteTextLength;
+              if (typeof params.ds_prompt_length_after === "number") {
+                params.ds_prompt_length_after = patch.promptLengthAfter;
+              }
+              ev.params = JSON.stringify(params);
+              modified = true;
+            }
+            continue;
+          }
+
           const lengthKey = isCompletion ? "ds_promptLength" : "ds_prompt_length";
           if (typeof params[lengthKey] !== "number") continue;
 
