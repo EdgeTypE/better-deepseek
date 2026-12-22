@@ -971,6 +971,7 @@ export const DEFAULT_SETTINGS = {
   syncLocale: true,
   processGitignoreOnUpload: true,
   keepReasoningBlocksOpen: true,
+  autoCollapseCodeBlocks: false,
   injectSystemDateTime: true,
   followUpSuggestions: true,
   skipDeletionConfirmation: false,

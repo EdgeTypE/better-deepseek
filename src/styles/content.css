@@ -5274,3 +5274,25 @@ tr:hover .bds-row-hide-btn:hover {
 .bds-risk-gate-btn:hover {
   opacity: 0.9;
 }
+
+/* ── Collapsible code blocks (issue #244) ──
+   Hide everything except the native banner (tagged on injection) so the
+   Collapse/Expand button stays reachable while the body is folded away. */
+.md-code-block.bds-code-block-collapsed > :not(.bds-code-banner-host) {
+  display: none;
+}
+
+.md-code-block .bds-code-collapse-btn {
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.md-code-block .bds-code-collapse-btn .ds-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md-code-block .bds-code-collapse-btn .ds-button__icon svg {
+  display: block;
+}

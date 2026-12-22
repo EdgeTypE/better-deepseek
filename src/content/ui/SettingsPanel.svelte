@@ -25,6 +25,7 @@
   import { exportSettingsToChat } from "../config-sync/export.js";
   import SnippetList from "./SnippetList.svelte";
   import { collapseAllOpenReasoningBlocks, expandAllCollapsedReasoningBlocks } from "../message-processor.svelte.js";
+  import { applyCodeBlockAutoCollapse } from "../dom/code-block-collapse.js";
   import {
     ATTACH_ITEM_KEYS,
     normalizeComposerVisibility,
@@ -228,6 +229,7 @@
   let tokenPriceDisplay = $state(Boolean(appState.settings.tokenPriceDisplay));
   let showTimestamps = $state(Boolean(appState.settings.showTimestamps));
   let keepReasoningBlocksOpen = $state(appState.settings.keepReasoningBlocksOpen ?? true);
+  let autoCollapseCodeBlocks = $state(Boolean(appState.settings.autoCollapseCodeBlocks));
   let projectRagEnabled = $state(Boolean(appState.settings.projectRagEnabled));
   let projectRagLimit = $state(Number(appState.settings.projectRagLimit) || 5);
   let processGitignoreOnUpload = $state(Boolean(appState.settings.processGitignoreOnUpload));
@@ -487,7 +489,7 @@
       deepResearchDeepFetch,
       searchProviders: enabledSearchProviderIds(),
       mcpInlineMaxChars,
-      locale, syncLocale, keepReasoningBlocksOpen,
+      locale, syncLocale, keepReasoningBlocksOpen, autoCollapseCodeBlocks,
       customCSS, disableTipBox, contextMenuEnabled,
       composerVisibility: normalizeComposerVisibility(composerVisibility)
     });
@@ -845,7 +847,9 @@
       'settings.resetFactory', 'settings.preferredLang',
     ]},
     { key: 'subChat', labelKey: 'settings.subChat', settingKeys: [
-      'settings.keepReasoningBlocksOpen', 'settings.chatSessionCap',
+      'settings.keepReasoningBlocksOpen', 'settings.autoCollapseCodeBlocks',
+      'settings.autoCollapseCodeBlocksHint', 'settings.codeBlockCollapse',
+      'settings.codeBlockExpand', 'settings.chatSessionCap',
     ]},
     { key: 'subComposer', labelKey: 'settings.subComposer', settingKeys: [
       'settings.composerHint', 'settings.composerAttachMenu',
@@ -1042,6 +1046,7 @@
     tokenPriceDisplay = Boolean(appState.settings.tokenPriceDisplay);
     showTimestamps = Boolean(appState.settings.showTimestamps);
     keepReasoningBlocksOpen = appState.settings.keepReasoningBlocksOpen ?? true;
+    autoCollapseCodeBlocks = Boolean(appState.settings.autoCollapseCodeBlocks);
     projectRagEnabled = Boolean(appState.settings.projectRagEnabled);
     projectRagLimit = Number(appState.settings.projectRagLimit) || 5;
     deepResearchDeepFetch = Number(appState.settings.deepResearchDeepFetch) ?? 1;
@@ -1289,9 +1294,11 @@
       Math.floor(Number(maxChatSessions) || 500),
     );
     const previousKeepReasoningBlocksOpen = appState.settings.keepReasoningBlocksOpen ?? true;
+    const previousAutoCollapseCodeBlocks = Boolean(appState.settings.autoCollapseCodeBlocks);
     appState.settings.tokenPriceDisplay = tokenPriceDisplay;
     appState.settings.showTimestamps = showTimestamps;
     appState.settings.keepReasoningBlocksOpen = keepReasoningBlocksOpen;
+    appState.settings.autoCollapseCodeBlocks = autoCollapseCodeBlocks;
     appState.settings.projectRagEnabled = projectRagEnabled;
     appState.settings.projectRagLimit = Number(projectRagLimit) || 5;
     appState.settings.processGitignoreOnUpload = processGitignoreOnUpload;
@@ -1329,6 +1336,10 @@
       } else {
         expandAllCollapsedReasoningBlocks();
       }
+    }
+
+    if (previousAutoCollapseCodeBlocks !== autoCollapseCodeBlocks) {
+      applyCodeBlockAutoCollapse(autoCollapseCodeBlocks);
     }
 
     formSnapshot = captureFormSnapshot();
@@ -2104,6 +2115,17 @@
             <span class="bds-switch-track"></span>
           </label>
         </div>
+
+        <div class="bds-toggle-row">
+          <span class="bds-toggle-label">{t('settings.autoCollapseCodeBlocks')}</span>
+          <label class="bds-switch">
+            <input id="bds-auto-collapse-code-blocks" type="checkbox" bind:checked={autoCollapseCodeBlocks} />
+            <span class="bds-switch-track"></span>
+          </label>
+        </div>
+        <p style="font-size: 10px; opacity: 0.5; margin: -8px 0 8px; padding-left: 0;">
+          {t('settings.autoCollapseCodeBlocksHint')}
+        </p>
 
         <div class="bds-toggle-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
           <span class="bds-toggle-label">{t('settings.chatSessionCap')}</span>

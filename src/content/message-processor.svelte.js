@@ -18,6 +18,7 @@ import { injectPythonRunButtons } from "./dom/python-injector.js";
 import { injectJavaScriptRunButtons } from "./dom/javascript-injector.js";
 import { injectLuaRunButtons } from "./dom/lua-injector.js";
 import { injectRubyRunButtons } from "./dom/ruby-injector.js";
+import { injectCodeBlockCollapse } from "./dom/code-block-collapse.js";
 import { injectDynamicTableFeatures } from "./dom/table-injector.js";
 import { parseBdsMessage } from "./parser/index.js";
 import { parseTagAttributes, scanBdsTagPairs } from "./parser/tag-parser.js";
@@ -262,6 +263,7 @@ export function processMessageNode(node, nodeIndex = -1, nodes = null, context =
   injectJavaScriptRunButtons(node);
   injectLuaRunButtons(node);
   injectRubyRunButtons(node);
+  injectCodeBlockCollapse(node);
   injectDynamicTableFeatures(node);
   injectSelectionCheckbox(node);
   injectBookmarkButton(node);
