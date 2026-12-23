@@ -116,6 +116,30 @@ describe("storage integration", () => {
     expect(chrome.storage.local.set).toHaveBeenCalled();
   });
 
+  it.each([
+    ["keeps a selected custom prompt", "mine", "mine"],
+    ["falls back to default when the selected prompt no longer exists", "gone", "default"],
+  ])("%s across a system prompt template bump (#238)", async (_label, selected, expected) => {
+    setChromeStorage({
+      [STORAGE_KEYS.settings]: {
+        systemPrompt: "Old built-in prompt",
+        systemPromptBackupDone: true,
+        systemPromptTemplateVersion: SYSTEM_PROMPT_TEMPLATE_VERSION - 1,
+        downloadBehaviorVersion: DOWNLOAD_BEHAVIOR_VERSION,
+        activeSystemPromptId: selected,
+        customSystemPrompts: [{ id: "mine", name: "Mine", content: "be terse" }],
+      },
+    });
+
+    await loadStateFromStorage();
+
+    expect(state.settings.activeSystemPromptId).toBe(expected);
+    expect(state.settings.systemPrompt).toBe(DEFAULT_SYSTEM_PROMPT);
+    expect(state.settings.systemPromptTemplateVersion).toBe(SYSTEM_PROMPT_TEMPLATE_VERSION);
+    const stored = (await chrome.storage.local.get(STORAGE_KEYS.settings))[STORAGE_KEYS.settings];
+    expect(stored.activeSystemPromptId).toBe(expected);
+  });
+
   it("refreshes a frozen built-in multi-prompt entry on load (#235)", async () => {
     const stalePrompt = "You are Better DeepSeek. Old core prompt without MIDI.";
     setChromeStorage({

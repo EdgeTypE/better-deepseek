@@ -101,7 +101,13 @@ export async function loadStateFromStorage() {
   } else if (Number(storedSettings.systemPromptTemplateVersion || 0) < SYSTEM_PROMPT_TEMPLATE_VERSION) {
     state.settings.systemPrompt = DEFAULT_SYSTEM_PROMPT;
     state.settings.systemPromptTemplateVersion = SYSTEM_PROMPT_TEMPLATE_VERSION;
-    state.settings.activeSystemPromptId = "default";
+    // A new built-in prompt must not deselect the user's own prompt (#238).
+    const hasSelectedCustomPrompt = state.settings.customSystemPrompts.some(
+      (prompt) => prompt.id === state.settings.activeSystemPromptId,
+    );
+    if (!hasSelectedCustomPrompt) {
+      state.settings.activeSystemPromptId = "default";
+    }
     await chrome.storage.local.set({
       [STORAGE_KEYS.settings]: state.settings,
     });
