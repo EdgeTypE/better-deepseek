@@ -24,8 +24,10 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { marked } from "marked";
 import { extractMessageRawText } from "../../src/content/dom/message-text.js";
 import { parseBdsMessage } from "../../src/content/parser/index.js";
+import { renderOverlayMarkdown } from "../../src/content/ui/overlay-markdown.js";
 
 /** KaTeX's real output shape. */
 const INLINE_KATEX = `<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">a^2 + b^2 = c^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="mord mtight">2</span></span></span><span class="mbin">+</span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="mord mtight">2</span></span></span><span class="mrel">=</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="mord mtight">2</span></span></span></span></span></span>`;
@@ -151,6 +153,50 @@ describe("rich render fidelity in the message overlay (#169, #170)", () => {
       for (const marker of MERMAID_CSS_MARKERS) {
         expect(plain).not.toContain(marker);
       }
+    });
+  });
+
+  describe("overlay markdown preserves rich HTML verbatim (#240)", () => {
+    const parse = (md) => marked.parse(md, { breaks: true, gfm: true });
+
+    it("does not turn KaTeX \\tilde glyphs into <del> tags or strip LaTeX \\\\ row breaks", () => {
+      const tildeMatrix = `<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>[</mo><mtable><mtr><mtd><msub><mover accent="true"><mi>θ</mi><mo>~</mo></mover><mn>1</mn></msub></mtd><mtd><mover accent="true"><mi>x</mi><mo>~</mo></mover></mtd></mtr></mtable><mo>]</mo></mrow><annotation encoding="application/x-tex">\\begin{bmatrix}\\tilde{\\theta}_1 &amp; \\tilde{x} \\\\ 0 &amp; 1\\end{bmatrix}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="accent-body"><span>~</span></span><span class="accent-body"><span>~</span></span></span></span></span></span>`;
+      const { parsed } = runPipeline(
+        `${VISUALIZER}<h3>Transformation Matrix</h3>${tildeMatrix}<p>Paragraph one.</p><p>Paragraph two.</p><p>Paragraph three.</p>`,
+      );
+
+      const html = renderOverlayMarkdown(parsed.visibleText, parse);
+
+      expect(html).not.toContain("<del>");
+      expect(html).not.toContain("</del>");
+      expect(html).toContain("<mo>~</mo>");
+      expect(html).toContain("<span>~</span>");
+      expect(html).toContain(String.raw`\begin{bmatrix}\tilde{\theta}_1 &amp; \tilde{x} \\ 0 &amp; 1\end{bmatrix}`);
+      expect(html).toContain("Paragraph one.");
+      expect(html).toContain("Paragraph two.");
+      expect(html).toContain("Paragraph three.");
+    });
+
+    it("preserves mermaid SVGs and inline KaTeX with * and _ intact", () => {
+      const inlineOp = `<span class="katex"><span class="katex-mathml"><math><semantics><mrow><mi>a</mi><mo>*</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a_1 * b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span>*</span></span></span>`;
+      const html = renderOverlayMarkdown(
+        `Before ${inlineOp} after.\n\n${MERMAID_VIEWER}\n\nTrailing text.`,
+        parse,
+      );
+
+      expect(html).toContain("<mo>*</mo>");
+      expect(html).not.toContain("<em>");
+      expect(html).toContain("a_1 * b_2");
+      expect(html).toContain('id="mermaid-svg-27"');
+      expect(html).toContain("Trailing text.");
+    });
+
+    it("leaves KaTeX-like markup inside fenced code blocks untouched", () => {
+      const snippet = "```html\n<span class=\"katex\"><mo>~</mo><span>~</span></span>\n```";
+      const html = renderOverlayMarkdown(snippet, parse);
+
+      expect(html).toContain("<pre><code");
+      expect(html).toContain("&lt;span class=&quot;katex&quot;&gt;");
     });
   });
 });
