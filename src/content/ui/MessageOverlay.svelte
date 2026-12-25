@@ -35,6 +35,7 @@
   import { resolveSearchProviders } from "../files/search-reader.js";
   import { applyAutoDirection } from "../../lib/utils/bidi-direction.js";
   import { normalizeQuestions } from "../../lib/utils/question-text.js";
+  import { renderOverlayMarkdown } from "./overlay-markdown.js";
 
 
   /** 
@@ -267,7 +268,7 @@
     {#if segment.type === 'text'}
       {#if segment.content?.trim()}
         <div class="ds-markdown bds-sanitized-text">
-          {@html marked.parse(segment.content)}
+          {@html renderOverlayMarkdown(segment.content, (md) => marked.parse(md))}
         </div>
       {/if}
     {:else}
