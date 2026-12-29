@@ -14,6 +14,27 @@ describe("MessageOverlay integration", () => {
     appState.deepResearch.runs = [];
   });
 
+  it("keeps a fenced code block styled as a block when a BDS tag is present (#219)", async () => {
+    const { target, cleanup } = renderSvelte(MessageOverlay, {
+      text: 'Here is a card.\n\n\x00BLOCK:0\x00\n\n```python\ndef hello():\n    print("hello world")\n```\n\nDone.',
+      blocks: [{ name: "visualizer", content: "<h1>Test</h1>", attrs: {} }],
+    });
+    await flushUi();
+
+    const block = target.querySelector(".bds-sanitized-text pre");
+    const code = block?.querySelector("code");
+    expect(block).not.toBeNull();
+    expect(code?.textContent).toContain("def hello():");
+
+    // The inline `code` rule is equally specific and used to win, flattening
+    // the fence into a chip. The override must win for code inside a fence.
+    const style = getComputedStyle(code);
+    expect(style.display).toBe("block");
+    expect(style.paddingTop).toBe("0px");
+    expect(style.paddingLeft).toBe("0px");
+    cleanup();
+  });
+
   it("renders markdown text, ask-question info, and loading state", async () => {
     const questions = [
       { id: "q1", question: "Pick one", type: "test", options: ["A", "B"] }

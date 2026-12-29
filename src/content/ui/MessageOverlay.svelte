@@ -1169,6 +1169,19 @@
     font-size: .875em;
   }
 
+  /* A fenced block is rendered as <pre><code>, and the inline rule above is
+     equally specific, so it wins and flattens the block into a chip: no
+     background, no border, no monospace block. That only shows when a BDS tag
+     makes the overlay replace the native markdown (issue #219). */
+  .bds-sanitized-text :global(pre code) {
+    display: block;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    font-size: inherit;
+    white-space: pre;
+  }
+
   .bds-sanitized-text :global(h1 code),
   .bds-sanitized-text :global(h2 code),
   .bds-sanitized-text :global(h3 code),
