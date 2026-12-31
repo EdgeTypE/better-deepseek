@@ -1161,6 +1161,27 @@
       "seeAllChanges": "v{{version}} sürümündeki tüm değişiklikleri GitHub'da gör",
       "seeDetailed": "Detaylı sürüm notlarını GitHub'da gör",
       "features": {
+        "v0_1_18": {
+          "title": "Arapça Desteği, Daraltılabilir Kod Blokları ve Mutlu Yıllar",
+          "features": {
+            "feat_0": {
+              "title": "Arapça Dil Desteği",
+              "description": "Better DeepSeek'e Arapça dil desteği eklendi."
+            },
+            "feat_1": {
+              "title": "Daraltılabilir Kod Blokları",
+              "description": "Sohbetlerinizi düzenli ve okunaklı tutmak için uzun kod blokları artık daraltılıp genişletilebiliyor."
+            },
+            "feat_2": {
+              "title": "Hata Düzeltmeleri ve İyileştirmeler",
+              "description": "Eklenti genelinde pek çok hata düzeltmesi, kararlılık iyileştirmesi ve arayüz düzenlemesi yapıldı."
+            },
+            "feat_3": {
+              "title": "Mutlu Yıllar!",
+              "description": "2026'nın sonuna geldik. Yeni yılda hepinize mutlu ve güzel bir hayat dilerim."
+            }
+          }
+        },
         "v0_1_17": {
           "title": "Takip Soruları ve Better DeepSeek'in Geleceği",
           "features": {

@@ -187,6 +187,12 @@ For private repositories, add a classic GitHub personal access token with `repo`
 
 ## Changelog
 
+### v0.1.18 (2026-12-31)
+- **New Language Support**: Added Arabic language support. (Thanks to [@A-AL-ANAZI](https://github.com/A-AL-ANAZI))
+- **New Feature**: Collapsible code blocks. Long code blocks can now be collapsed and expanded to keep your conversations clean and readable.
+- **Bug Fixes & Improvements**: Numerous bug fixes, stability improvements, and UI/UX refinements across the extension.
+- **Happy New Year!**: We have reached the end of 2026. Wishing all of you a happy and wonderful life in the new year.
+
 ### v0.1.17 (2026-12-02)
 - **New Feature**: Follow-up Questions. DeepSeek can now generate follow-up question suggestions after responses. Click any suggestion to quickly get a new answer.
 - **Experimental**: Fixed several behaviors that could cause DeepSeek to flag accounts as bots. As a result, some extension features such as DeepResearch will noticeably run slower.

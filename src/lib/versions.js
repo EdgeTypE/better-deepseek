@@ -1,5 +1,32 @@
 export const VERSION_HISTORY = [
   {
+    version: "0.1.18",
+    date: "2026-12-31",
+    title: "Arabic Support, Collapsible Code Blocks & Happy New Year",
+    features: [
+      {
+        type: "feature",
+        title: "Arabic Language Support",
+        description: "Arabic language support has been added to Better DeepSeek."
+      },
+      {
+        type: "feature",
+        title: "Collapsible Code Blocks",
+        description: "Long code blocks can now be collapsed and expanded to keep your conversations clean and readable."
+      },
+      {
+        type: "bugfix",
+        title: "Bug Fixes & Improvements",
+        description: "Numerous bug fixes, stability improvements, and UI/UX refinements across the extension."
+      },
+      {
+        type: "interactive",
+        title: "Happy New Year!",
+        description: "We have reached the end of 2026. Wishing all of you a happy and wonderful life in the new year."
+      }
+    ]
+  },
+  {
     version: "0.1.17",
     date: "2026-12-02",
     title: "Follow-up Questions & Future of Better DeepSeek",

@@ -1161,6 +1161,27 @@
       "seeAllChanges": "在 GitHub 上查看 v{{version}} 的全部变更",
       "seeDetailed": "在 GitHub 上查看详细发布说明",
       "features": {
+        "v0_1_18": {
+          "title": "阿拉伯语支持、可折叠代码块与新年祝福",
+          "features": {
+            "feat_0": {
+              "title": "阿拉伯语支持",
+              "description": "Better DeepSeek 现已支持阿拉伯语。"
+            },
+            "feat_1": {
+              "title": "可折叠代码块",
+              "description": "长代码块现在可以折叠和展开，让对话更加整洁易读。"
+            },
+            "feat_2": {
+              "title": "错误修复与改进",
+              "description": "进行了大量错误修复、稳定性改进以及界面与交互体验优化。"
+            },
+            "feat_3": {
+              "title": "新年快乐！",
+              "description": "我们已经来到了 2026 年的尾声。祝大家在新的一年里生活幸福美满。"
+            }
+          }
+        },
         "v0_1_17": {
           "title": "后续问题推荐与 Better DeepSeek 的未来",
           "features": {

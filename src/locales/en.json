@@ -1161,6 +1161,27 @@
       "seeAllChanges": "See all changes in v{{version}} on GitHub",
       "seeDetailed": "See detailed release notes on GitHub",
       "features": {
+        "v0_1_18": {
+          "title": "Arabic Support, Collapsible Code Blocks & Happy New Year",
+          "features": {
+            "feat_0": {
+              "title": "Arabic Language Support",
+              "description": "Arabic language support has been added to Better DeepSeek."
+            },
+            "feat_1": {
+              "title": "Collapsible Code Blocks",
+              "description": "Long code blocks can now be collapsed and expanded to keep your conversations clean and readable."
+            },
+            "feat_2": {
+              "title": "Bug Fixes & Improvements",
+              "description": "Numerous bug fixes, stability improvements, and UI/UX refinements across the extension."
+            },
+            "feat_3": {
+              "title": "Happy New Year!",
+              "description": "We have reached the end of 2026. Wishing all of you a happy and wonderful life in the new year."
+            }
+          }
+        },
         "v0_1_17": {
           "title": "Follow-up Questions & Future of Better DeepSeek",
           "features": {
