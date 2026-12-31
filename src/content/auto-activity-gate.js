@@ -76,46 +76,53 @@ export function installAutoActivityTracker(doc = typeof document !== "undefined"
   doc.addEventListener("pointermove", boundPointerMoveHandler, { capture: true, passive: true });
 }
 
-function createGateElement(doc) {
+function createGateElement(
+  doc,
+  {
+    className = "",
+    title,
+    description,
+    buttonText,
+    onButtonClick,
+    existingSelector = ".bds-activity-gate",
+  } = {},
+) {
   if (!doc || !doc.body || typeof doc.createElement !== "function") return null;
 
-  const existing = doc.querySelector(".bds-activity-gate");
+  const existing = doc.querySelector(existingSelector);
   if (existing) existing.remove();
 
   const card = doc.createElement("div");
-  card.className = "bds-activity-gate";
+  card.className = className ? `bds-activity-gate ${className}` : "bds-activity-gate";
   card.setAttribute("role", "status");
   card.setAttribute("aria-live", "polite");
 
   const textWrap = doc.createElement("div");
   textWrap.className = "bds-activity-gate-text";
 
-  const title = doc.createElement("div");
-  title.className = "bds-activity-gate-title";
-  title.textContent = t("autoActivityGate.title") || "Paused automatic run";
+  const titleEl = doc.createElement("div");
+  titleEl.className = "bds-activity-gate-title";
+  titleEl.textContent = title;
 
-  const desc = doc.createElement("div");
-  desc.className = "bds-activity-gate-desc";
-  desc.textContent =
-    t("autoActivityGate.description") ||
-    "Click Continue to resume.";
+  const descEl = doc.createElement("div");
+  descEl.className = "bds-activity-gate-desc";
+  descEl.textContent = description;
 
-  textWrap.appendChild(title);
-  textWrap.appendChild(desc);
-
-  const btn = doc.createElement("button");
-  btn.type = "button";
-  btn.className = "bds-activity-gate-btn";
-  btn.textContent = t("autoActivityGate.continueButton") || "Continue";
-  btn.addEventListener("click", (event) => {
-    if (event && event.isTrusted) {
-      idleAutoTurns = 0;
-      dismissPendingGate();
-    }
-  });
-
+  textWrap.appendChild(titleEl);
+  textWrap.appendChild(descEl);
   card.appendChild(textWrap);
-  card.appendChild(btn);
+
+  if (buttonText) {
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "bds-activity-gate-btn";
+    btn.textContent = buttonText;
+    if (typeof onButtonClick === "function") {
+      btn.addEventListener("click", onButtonClick);
+    }
+    card.appendChild(btn);
+  }
+
   doc.body.appendChild(card);
   return card;
 }
@@ -151,13 +158,113 @@ export function waitForAutoActivityGate({
     resolveFn = resolve;
   });
 
-  const el = createGateElement(doc);
+  const el = createGateElement(doc, {
+    title: t("autoActivityGate.title") || "Paused automatic run",
+    description: t("autoActivityGate.description") || "Click Continue to resume.",
+    buttonText: t("autoActivityGate.continueButton") || "Continue",
+    existingSelector: ".bds-activity-gate:not(.bds-activity-gate--visibility)",
+    onButtonClick: (event) => {
+      if (event && event.isTrusted) {
+        idleAutoTurns = 0;
+        dismissPendingGate();
+      }
+    },
+  });
   pendingGate = { promise, resolve: resolveFn, el };
+  return promise;
+}
+
+/**
+ * True while the page can record trusted input: the tab is visible and the
+ * document has focus. DeepSeek's composer tracker only counts keydown/paste
+ * while the editor is focused in a focused document, so automated sends from a
+ * hidden or background tab would reach the server with zero input metrics.
+ *
+ * @param {Document|null} [doc]
+ */
+export function isDocumentInteractive(doc = typeof document !== "undefined" ? document : null) {
+  if (!doc) return false;
+  if (doc.visibilityState !== undefined && doc.visibilityState !== "visible") return false;
+  if (typeof doc.hasFocus === "function" && !doc.hasFocus()) return false;
+  return true;
+}
+
+let pendingInteractiveGate = null;
+
+/**
+ * Resolve once the page is visible and focused. While waiting, show a small
+ * notice so a visible-but-unfocused window does not look stuck.
+ *
+ * @param {Document|null} [doc]
+ * @param {{ pollMs?: number }} [options]
+ * @returns {Promise<void>}
+ */
+export function waitForDocumentInteractive(
+  doc = typeof document !== "undefined" ? document : null,
+  { pollMs = 500 } = {},
+) {
+  if (!doc || isDocumentInteractive(doc)) return Promise.resolve();
+  if (pendingInteractiveGate) return pendingInteractiveGate.promise;
+
+  const win = doc.defaultView;
+  let done = false;
+  let timer = null;
+  let el = null;
+  let resolveFn;
+
+  const promise = new Promise((resolve) => {
+    resolveFn = resolve;
+  });
+
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    if (timer !== null) clearInterval(timer);
+    doc.removeEventListener?.("visibilitychange", check);
+    win?.removeEventListener?.("focus", check);
+    win?.removeEventListener?.("pageshow", check);
+    try {
+      el?.remove();
+    } catch {
+      /* ignore detached element */
+    }
+    if (pendingInteractiveGate?.promise === promise) {
+      pendingInteractiveGate = null;
+    }
+    resolveFn();
+  };
+
+  function check() {
+    if (!isDocumentInteractive(doc)) return;
+    cleanup();
+  }
+
+  pendingInteractiveGate = { promise, cancel: cleanup };
+  el = createGateElement(doc, {
+    className: "bds-activity-gate--visibility",
+    title: t("autoActivityGate.title") || "Automatic run paused",
+    description: t("autoActivityGate.returnToTab") || "Return to this tab to resume.",
+    existingSelector: ".bds-activity-gate--visibility",
+  });
+
+  doc.addEventListener?.("visibilitychange", check);
+  win?.addEventListener?.("focus", check);
+  win?.addEventListener?.("pageshow", check);
+  timer = setInterval(check, pollMs);
+
   return promise;
 }
 
 /** Reset module state (primarily for tests). */
 export function resetAutoActivityGate() {
+  if (pendingInteractiveGate) {
+    try {
+      pendingInteractiveGate.cancel();
+    } catch {
+      /* ignore */
+    }
+    pendingInteractiveGate = null;
+  }
   if (pendingGate) {
     try {
       pendingGate.el?.remove();

@@ -182,6 +182,47 @@ describe("auto send signals", () => {
     paste.cleanup();
   });
 
+  it("holds an automatic send while the document is hidden and replays the paste after it becomes visible", async () => {
+    const { editor, sendButton } = setupDom();
+    sendButton.getBoundingClientRect = () => rect(100, 200, 34, 34);
+    const clicks = [];
+    sendButton.addEventListener("click", () => clicks.push(Date.now()));
+    const paste = collectPasteEvents();
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "hidden",
+    });
+
+    try {
+      const { injectPureTextAndSend } = await importAuto();
+      const pending = injectPureTextAndSend("Hidden auto message");
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(clicks).toHaveLength(0);
+      expect(paste.events).toHaveLength(0);
+
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => "visible",
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(1_600);
+      await pending;
+
+      expect(editor.value).toBe("Hidden auto message");
+      expect(paste.events).toHaveLength(1);
+      expect(paste.events[0].mode).toBe("auto");
+      expect(clicks).toHaveLength(1);
+    } finally {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => "visible",
+      });
+      paste.cleanup();
+    }
+  });
+
   it("replays a manual paste when the message edit box primary button is pressed", async () => {
     document.body.innerHTML = `
       <div class="edit-box">

@@ -25,6 +25,7 @@ import {
 import {
   installAutoActivityTracker,
   waitForAutoActivityGate,
+  waitForDocumentInteractive,
 } from "./auto-activity-gate.js";
 import { waitForRiskClear } from "./risk-gate.js";
 
@@ -971,7 +972,7 @@ function readEditorText(editor) {
  * `bds:pre-send-paste` listener in injected/index.js). The guard keeps the
  * document-level hooks from replaying the same send twice.
  */
-function dispatchPreSendPaste(mode = "manual", { editor = findChatEditor() } = {}) {
+export function dispatchPreSendPaste(mode = "manual", { editor = findChatEditor() } = {}) {
   try {
     const value = readEditorText(editor);
     if (!value.trim()) return false;
@@ -994,7 +995,7 @@ function isPreSendPasteGuarded(editor) {
  * Dispatch a click that carries pointer coordinates so the page records the
  * same click geometry as a real pointer press.
  */
-function clickSendButton(sendBtn) {
+export function clickSendButton(sendBtn) {
   try {
     const rect = typeof sendBtn.getBoundingClientRect === "function"
       ? sendBtn.getBoundingClientRect()
@@ -1352,7 +1353,7 @@ function isSendButtonDisabled(sendBtn) {
 }
 
 function sendCurrentChatInputResult(logLabel = "Auto message") {
-  return new Promise((resolve) => {
+  return waitForDocumentInteractive().then(() => new Promise((resolve) => {
     let attempts = 0;
     const startedAt = Date.now();
     let enterFallbackSent = false;
@@ -1432,7 +1433,7 @@ function sendCurrentChatInputResult(logLabel = "Auto message") {
     };
 
     setTimeout(attemptSend, SEND_INITIAL_DELAY_MS);
-  });
+  }));
 }
 
 function sendCurrentChatInput(logLabel = "Auto message") {

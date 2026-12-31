@@ -535,6 +535,81 @@ describe("AttachMenu integration", () => {
     cleanup();
   });
 
+  it("replays the voice transcript as a paste and clicks with pointer geometry on auto-submit", async () => {
+    const nativeInput = setupNativeInput();
+    state.settings.autoSubmitVoice = true;
+    const sendButton = document.querySelector('button[title="Send message"]');
+    sendButton.getBoundingClientRect = () => ({
+      left: 100,
+      top: 200,
+      width: 34,
+      height: 34,
+      right: 134,
+      bottom: 234,
+      x: 100,
+      y: 200,
+      toJSON() {
+        return this;
+      },
+    });
+    const clicks = [];
+    sendButton.addEventListener("click", (event) => clicks.push(event));
+    const pasteEvents = [];
+    const pasteHandler = (event) => {
+      let detail = event.detail;
+      if (typeof detail === "string") {
+        try {
+          detail = JSON.parse(detail);
+        } catch {
+          detail = {};
+        }
+      }
+      pasteEvents.push(detail);
+    };
+    window.addEventListener("bds:pre-send-paste", pasteHandler);
+
+    let recognitionInstance;
+    window.SpeechRecognition = class {
+      constructor() {
+        recognitionInstance = this;
+      }
+      start() {
+        this.onstart?.();
+      }
+      stop() {
+        this.onend?.();
+      }
+    };
+
+    const { target, cleanup } = renderSvelte(AttachMenu, { nativeInput });
+    try {
+      target.querySelector(".bds-mic-btn").click();
+      await flushUi();
+      recognitionInstance.onresult?.({
+        results: [[{ transcript: "voice auto send" }]],
+      });
+      await flushUi();
+      // Second press stops recognition -> onend auto-submits the transcript.
+      target.querySelector(".bds-mic-btn").click();
+      await flushUi();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await flushUi();
+
+      expect(pasteEvents).toHaveLength(1);
+      expect(pasteEvents[0].mode).toBe("auto");
+      expect(clicks).toHaveLength(1);
+      const event = clicks[0];
+      expect(event.detail).toBe(1);
+      expect(event.clientX).toBeGreaterThanOrEqual(100 + 17 - 5);
+      expect(event.clientX).toBeLessThanOrEqual(100 + 17 + 5);
+      expect(event.clientY).toBeGreaterThanOrEqual(200 + 17 - 5);
+      expect(event.clientY).toBeLessThanOrEqual(200 + 17 + 5);
+    } finally {
+      window.removeEventListener("bds:pre-send-paste", pasteHandler);
+      cleanup();
+    }
+  });
+
   it("attaches native-picked files via the DOM input on Android", async () => {
     installAndroidBridgeMock(() => ({
       files: [{ name: "a.md", content: "# A" }],

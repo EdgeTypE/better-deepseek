@@ -892,6 +892,7 @@
     "autoActivityGate": {
       "title": "自动流程已暂停",
       "description": "点击“继续”以恢复运行。",
+      "returnToTab": "返回此标签页以继续。",
       "continueButton": "继续"
     },
     "riskGate": {

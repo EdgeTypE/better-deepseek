@@ -892,6 +892,7 @@
     "autoActivityGate": {
       "title": "Automatic run paused",
       "description": "Click Continue to resume.",
+      "returnToTab": "Return to this tab to resume.",
       "continueButton": "Continue"
     },
     "riskGate": {

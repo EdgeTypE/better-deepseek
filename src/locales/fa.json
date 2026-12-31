@@ -892,6 +892,7 @@
     "autoActivityGate": {
       "title": "اجرای خودکار متوقف شد",
       "description": "برای ادامه روی ادامه کلیک کنید.",
+      "returnToTab": "برای ادامه به این زبانه برگردید.",
       "continueButton": "ادامه"
     },
     "riskGate": {

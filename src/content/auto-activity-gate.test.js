@@ -3,9 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AUTO_ACTIVITY_MAX_IDLE_TURNS,
   MIN_POINTER_SAMPLE_GAP_MS,
+  isDocumentInteractive,
   resetAutoActivityGate,
   waitForAutoActivityGate,
+  waitForDocumentInteractive,
 } from "./auto-activity-gate.js";
+
+function setDocumentVisibility(value) {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => value,
+  });
+}
 
 function createTestDocument() {
   const listeners = new Map();
@@ -46,6 +55,7 @@ describe("auto-activity-gate", () => {
 
   afterEach(() => {
     resetAutoActivityGate();
+    setDocumentVisibility("visible");
     helper.restore();
     vi.useRealTimers();
   });
@@ -116,5 +126,45 @@ describe("auto-activity-gate", () => {
     await waitForAutoActivityGate();
     await waitForAutoActivityGate();
     expect(document.querySelector(".bds-activity-gate")).toBeNull();
+  });
+
+  it("treats hidden or unfocused documents as not interactive", () => {
+    expect(isDocumentInteractive()).toBe(true);
+
+    const focusSpy = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    expect(isDocumentInteractive()).toBe(false);
+    focusSpy.mockRestore();
+
+    setDocumentVisibility("hidden");
+    expect(isDocumentInteractive()).toBe(false);
+    setDocumentVisibility("visible");
+    expect(isDocumentInteractive()).toBe(true);
+  });
+
+  it("waits for visibility and focus before resolving an automatic send", async () => {
+    setDocumentVisibility("hidden");
+    const focusSpy = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+
+    let resumed = false;
+    const pending = waitForDocumentInteractive().then(() => {
+      resumed = true;
+    });
+
+    await Promise.resolve();
+    expect(resumed).toBe(false);
+    expect(document.querySelector(".bds-activity-gate--visibility")).not.toBeNull();
+
+    // Visible but unfocused must keep waiting.
+    setDocumentVisibility("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+    await Promise.resolve();
+    expect(resumed).toBe(false);
+
+    focusSpy.mockReturnValue(true);
+    window.dispatchEvent(new Event("focus"));
+    await pending;
+
+    expect(resumed).toBe(true);
+    expect(document.querySelector(".bds-activity-gate--visibility")).toBeNull();
   });
 });

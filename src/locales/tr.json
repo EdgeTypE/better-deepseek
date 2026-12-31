@@ -892,6 +892,7 @@
     "autoActivityGate": {
       "title": "Otomatik akış duraklatıldı",
       "description": "Devam etmek için Devam Et'e tıklayın.",
+      "returnToTab": "Devam etmek için bu sekmeye dönün.",
       "continueButton": "Devam Et"
     },
     "riskGate": {

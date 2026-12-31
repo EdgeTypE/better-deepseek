@@ -40,7 +40,8 @@
   import { needsCarousel } from "../../lib/composer-layout.js";
   import { VADProcessor } from "../vad-processor.js";
   import { findActiveFileInput } from "../scanner.js";
-  import { sendFileWithMessage } from "../auto.js";
+  import { sendFileWithMessage, setChatInputText, dispatchPreSendPaste, clickSendButton } from "../auto.js";
+  import { waitForDocumentInteractive } from "../auto-activity-gate.js";
 
   // The native input[type="file"] reference passed from scanner
   let { nativeInput } = $props();
@@ -623,30 +624,26 @@
 
   function injectTextIntoDeepSeek(text, isFinal) {
     // DeepSeek uses a <textarea> or a contenteditable div.
-    // Usually it's #chat-input in modern DeepSeek.
-    const textarea =
-      document.querySelector("textarea#chat-input") ||
-      document.querySelector(".ds-textarea textarea") ||
-      document.querySelector("textarea");
-
-    if (!textarea) {
+    // setChatInputText uses the native value setter so React/Svelte see the change.
+    if (!setChatInputText(text)) {
       if (isFinal && appState.ui)
         appState.ui.showToast(t('attachMenu.noInputField'));
       return;
     }
-
-    // textarea.value = text;
-    textarea.value = text;
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
 
     if (isFinal && appState.settings.autoSubmitVoice) {
       setTimeout(robustSend, 400);
     }
   }
 
-  function robustSend() {
+  async function robustSend() {
     // Notify the injected script that this is a voice message
     window.dispatchEvent(new CustomEvent(BRIDGE_EVENTS.markVoiceMessage));
+
+    // Wait until the page can record the send as user input, then replay the
+    // composer text as a paste so the click is not a zero-input send.
+    await waitForDocumentInteractive();
+    dispatchPreSendPaste("auto");
 
     let attempts = 0;
     const maxAttempts = 50;
@@ -674,7 +671,7 @@
           sendBtn.classList.contains("ds-icon-button--disabled");
 
         if (!isDisabled) {
-          sendBtn.click();
+          clickSendButton(sendBtn);
           return;
         }
       }

@@ -76,6 +76,19 @@ if (typeof window !== "undefined") {
   globalThis.confirm = vi.fn(() => true);
 }
 
+if (typeof document !== "undefined") {
+  // jsdom defaults to visibilityState "prerender" and hasFocus() false, while a
+  // foreground chat tab is visible and focused. Tests that exercise the hidden
+  // or unfocused state override these locally.
+  if (document.visibilityState !== "visible") {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "visible",
+    });
+  }
+  document.hasFocus = () => true;
+}
+
 if (!globalThis.DataTransfer) {
   globalThis.DataTransfer = class {
     constructor() {

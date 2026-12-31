@@ -892,6 +892,7 @@
     "autoActivityGate": {
       "title": "توقف التشغيل التلقائي مؤقتًا",
       "description": "انقر «متابعة» للاستئناف.",
+      "returnToTab": "عُد إلى علامة التبويب هذه للمتابعة.",
       "continueButton": "متابعة"
     },
     "riskGate": {

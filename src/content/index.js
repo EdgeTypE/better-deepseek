@@ -38,7 +38,7 @@ import { refreshRemoteConfigIfDue, DEFAULT_FETCH_INTERVAL_MS } from "../lib/remo
 import { STORAGE_KEYS, CSS_PRESETS, EMBEDDED_PRICING } from "../lib/constants.js";
 import { retainOnlyHistorySession } from "./load-all-history.js";
 import { stopVoicePlayback } from "./message-processor.svelte.js";
-import { installSendPasteHooks } from "./auto.js";
+import { installSendPasteHooks, injectPureTextAndSend } from "./auto.js";
 import { installRiskGate } from "./risk-gate.js";
 // keep-awake only depends on message-processor, so importing it here leaves the
 // module evaluation order of everything above untouched.
@@ -359,34 +359,13 @@ async function checkPendingMemoryImport() {
     // Wait for the chat UI to be fully rendered
     await waitForChatReady();
 
-    // Find the textarea input
-    const inputSelectors = remoteConfig.getConfig("selectors.chatInput.textarea");
-    const textarea = findVisibleElement(inputSelectors);
-    if (!textarea) return;
-
-    // Set value via the native input setter so React/Svelte frameworks detect it
-    const nativeInput = textarea.querySelector("textarea") || textarea;
-    const nativeTag = nativeInput.tagName === "TEXTAREA";
-
-    if (nativeTag) {
-      nativeInput.value = pending;
-      nativeInput.dispatchEvent(new Event("input", { bubbles: true }));
-      nativeInput.dispatchEvent(new Event("change", { bubbles: true }));
-    } else if (nativeInput.isContentEditable) {
-      nativeInput.textContent = pending;
-      nativeInput.dispatchEvent(new InputEvent("input", { bubbles: true }));
-    }
-
-    // Find and click the send button
-    const sendBtnSelectors = remoteConfig.getConfig("selectors.sendButton.selectors");
-    const sendSvgPaths = remoteConfig.getConfig("selectors.sendButton.svgPaths");
-    const disabledClass = remoteConfig.getConfig("selectors.sendButton.disabledClass");
-
-    const sendBtn = findSendButton(sendBtnSelectors, sendSvgPaths, disabledClass);
-    if (sendBtn) {
-      setTimeout(() => {
-        sendBtn.click();
-      }, 300);
+    // Send through the guarded auto path so the composer gets the same paste
+    // replay and pointer-click geometry as every other programmatic send.
+    const ok = await injectPureTextAndSend(pending, "Memory import", {
+      skipActivityGate: true,
+    });
+    if (!ok) {
+      console.warn("[BDS] Pending memory import could not be sent");
     }
   } catch (e) {
     console.warn("[BDS] Pending memory import failed:", e);
@@ -403,41 +382,6 @@ function findVisibleElement(selectors) {
       }
     }
   }
-  return null;
-}
-
-function findSendButton(selectors, svgPaths, disabledClass) {
-  if (typeof selectors === "string") selectors = [selectors];
-  if (typeof svgPaths === "string") svgPaths = [svgPaths];
-
-  // First try to find a non-disabled button with the right SVG icon
-  for (const sel of selectors) {
-    const buttons = document.querySelectorAll(sel);
-    for (const btn of buttons) {
-      if (disabledClass && btn.classList.contains(disabledClass)) continue;
-      const svg = btn.querySelector("svg path");
-      if (svg && svgPaths) {
-        const d = svg.getAttribute("d") || "";
-        if (svgPaths.some(p => d.startsWith(p))) {
-          return btn;
-        }
-      }
-    }
-  }
-
-  // Fallback: find the last non-disabled button in the input area
-  const wrapperSelectors = remoteConfig.getConfig("selectors.chatInput.wrapper");
-  const wrappers = typeof wrapperSelectors === "string" ? [wrapperSelectors] : wrapperSelectors;
-  for (const ws of wrappers) {
-    const wrapper = document.querySelector(ws);
-    if (!wrapper) continue;
-    const btns = wrapper.querySelectorAll('div[role="button"], button');
-    for (const btn of btns) {
-      if (disabledClass && btn.classList.contains(disabledClass)) continue;
-      if (btn.offsetParent !== null) return btn;
-    }
-  }
-
   return null;
 }
 
